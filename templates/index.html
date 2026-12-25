@@ -1,0 +1,4363 @@
+<html><!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AI Stock Price Prediction & Sentiment Analysis</title>
+
+  <link rel="icon" href="favicon.ico">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+<script language="Javascript" type="text/javascript">
+     
+    
+        function createRequestObject() {
+            var tmpXmlHttpObject;
+            if (window.XMLHttpRequest) {
+                    tmpXmlHttpObject = new XMLHttpRequest();
+            } else if (window.ActiveXObject) {
+                tmpXmlHttpObject = new ActiveXObject("Microsoft.XMLHTTP");
+            }
+        
+            return tmpXmlHttpObject;
+        }
+        
+        
+        var http = createRequestObject();
+        
+        function makeGetRequest(st) {
+           // st=document.frm.state.value;
+           alert(st);
+            http.open('get', '/Cities?state=' + st);
+            http.onreadystatechange = processResponse;
+            http.send(null);
+        }
+        
+        function processResponse() {
+            if(http.readyState == 4){
+                var response = http.responseText;
+                document.getElementById('cities').innerHTML = response;
+            }
+        }
+         
+        </script>
+  <style> 
+    /* Light form controls */
+    #registerModal input:not([type="radio"]):not([type="hidden"]),
+    #registerModal select,
+    #registerModal textarea {
+
+        background: rgba(255, 255, 255, 0.95) !important;
+
+        color: #111827 !important;
+
+        border: 1px solid rgba(255, 255, 255, 0.35);
+
+    }
+
+
+    /* Placeholder */
+    #registerModal input::placeholder,
+    #registerModal textarea::placeholder {
+
+        color: #6b7280 !important;
+
+    }
+
+
+    /* Focus */
+    #registerModal input:not([type="radio"]):focus,
+    #registerModal select:focus,
+    #registerModal textarea:focus {
+
+        background: #ffffff !important;
+
+        color: #111827 !important;
+
+        border-color: #22d3ee !important;
+
+        box-shadow:
+            0 0 0 3px rgba(34, 211, 238, 0.15),
+            0 0 20px rgba(34, 211, 238, 0.08);
+
+        outline: none;
+
+    }
+
+
+    /* Dropdown options */
+    #registerModal select option {
+
+        background: #ffffff;
+
+        color: #111827;
+
+    }
+
+
+    /* Scrollbar */
+    #registerModal > div:last-child::-webkit-scrollbar {
+
+        width: 6px;
+
+    }
+
+    #registerModal > div:last-child::-webkit-scrollbar-track {
+
+        background: transparent;
+
+    }
+
+    #registerModal > div:last-child::-webkit-scrollbar-thumb {
+
+        background: rgba(34, 211, 238, 0.35);
+
+        border-radius: 10px;
+
+    }
+
+
+    /* Mobile */
+    @media (max-width: 640px) {
+
+        #registerModal {
+
+            padding: 10px;
+
+        }
+
+    }
+    * {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #070b18;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================
+       BACKGROUND
+    ===================================================== */
+
+    .gradient-bg {
+      background:
+        radial-gradient(circle at 10% 20%, rgba(99,102,241,.25), transparent 30%),
+        radial-gradient(circle at 90% 10%, rgba(236,72,153,.20), transparent 30%),
+        radial-gradient(circle at 50% 90%, rgba(6,182,212,.15), transparent 30%),
+        #070b18;
+    }
+
+    .gradient-text {
+      background: linear-gradient(
+        90deg,
+        #60a5fa,
+        #a78bfa,
+        #f472b6,
+        #22d3ee
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* =====================================================
+       GLASS CARDS
+    ===================================================== */
+
+    .glass {
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    }
+
+    .glass:hover {
+      border-color: rgba(255,255,255,.22);
+      transform: translateY(-7px);
+      box-shadow: 0 25px 70px rgba(0,0,0,.35);
+    }
+
+    .card {
+      transition: all .35s ease;
+    }
+
+    /* =====================================================
+       GLOW EFFECTS
+    ===================================================== */
+
+    .glow-blue {
+      box-shadow: 0 0 50px rgba(59,130,246,.20);
+    }
+
+    .glow-purple {
+      box-shadow: 0 0 50px rgba(139,92,246,.20);
+    }
+
+    .glow-pink {
+      box-shadow: 0 0 50px rgba(236,72,153,.20);
+    }
+
+    .glow-green {
+      box-shadow: 0 0 50px rgba(34,197,94,.20);
+    }
+
+    /* =====================================================
+       FLOATING ANIMATION
+    ===================================================== */
+
+    @keyframes floating {
+      0%,100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-14px);
+      }
+    }
+
+    .floating {
+      animation: floating 4s ease-in-out infinite;
+    }
+
+    /* =====================================================
+       PULSE
+    ===================================================== */
+
+    @keyframes pulseGlow {
+      0%,100% {
+        box-shadow: 0 0 0 rgba(59,130,246,0);
+      }
+
+      50% {
+        box-shadow: 0 0 35px rgba(59,130,246,.35);
+      }
+    }
+
+    .pulse-glow {
+      animation: pulseGlow 3s infinite;
+    }
+
+    /* =====================================================
+       BLOB
+    ===================================================== */
+
+    .blob {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(90px);
+      opacity: .35;
+      pointer-events: none;
+    }
+
+    /* =====================================================
+       WORKFLOW LINE
+    ===================================================== */
+
+    .workflow-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        to bottom,
+        #3b82f6,
+        #8b5cf6,
+        #ec4899,
+        #22c55e
+      );
+      opacity: .35;
+    }
+
+    /* =====================================================
+       STEP NUMBER
+    ===================================================== */
+
+    .step-number {
+      width: 55px;
+      height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================
+       BUTTON
+    ===================================================== */
+
+    .primary-btn {
+      background: linear-gradient(
+        90deg,
+        #2563eb,
+        #7c3aed
+      );
+
+      transition: all .3s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 15px 40px rgba(99,102,241,.35);
+    }
+
+    /* =====================================================
+       SCROLL REVEAL
+    ===================================================== */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: all .8s ease;
+    }
+
+    .reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================
+       CHART
+    ===================================================== */
+
+    .chart {
+      height: 180px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* =====================================================
+       NAVBAR
+    ===================================================== */
+
+    .navbar {
+      background: rgba(7,11,24,.75);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    /* =====================================================
+       MOBILE
+    ===================================================== */
+
+    @media(max-width: 768px) {
+
+      .workflow-line {
+        left: 25px;
+      }
+
+      .workflow-card {
+        margin-left: 50px;
+      }
+
+    }
+
+  
+
+/* =========================================================
+   HERO IMAGE SLIDER - replaces hero.gif
+========================================================= */
+.hero-image-slider {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgba(255,255,255,.04);
+}
+
+.hero-slides,
+.hero-slide {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-slides {
+  position: relative;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity .7s ease, transform 1.2s ease;
+  pointer-events: none;
+}
+
+.hero-slide.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-slider-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 50%;
+  background: rgba(0,0,0,.45);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: .25s ease;
+}
+
+.hero-slider-btn:hover {
+  background: rgba(0,0,0,.7);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.hero-slider-prev { left: 14px; }
+.hero-slider-next { right: 14px; }
+
+.hero-slider-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  gap: 7px;
+  padding: 7px 10px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(0,0,0,.42);
+  backdrop-filter: blur(8px);
+}
+
+.hero-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255,255,255,.5);
+  cursor: pointer;
+  transition: .3s ease;
+}
+
+.hero-dot.active {
+  width: 24px;
+  background: #fff;
+}
+
+@media (max-width: 768px) {
+  .hero-image-slider { min-height: 280px; }
+  .hero-slider-btn { width: 36px; height: 36px; font-size: 18px; }
+}
+
+</style>
+
+</head>
+
+
+<body class="gradient-bg">
+
+
+<!-- =========================================================
+     BACKGROUND BLOBS
+========================================================= -->
+
+<div class="blob bg-blue-500 w-96 h-96 -top-40 -left-40"></div>
+
+<div class="blob bg-purple-500 w-96 h-96 top-1/3 -right-40"></div>
+
+<div class="blob bg-pink-500 w-80 h-80 bottom-0 left-1/3"></div>
+
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+
+<header
+  id="navbar"
+  class="navbar fixed top-0 left-0 right-0 z-50">
+
+  <div
+    class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+
+    <a
+      href="#home"
+      class="text-xl font-extrabold">
+
+      Stock<span class="gradient-text">Price Prediction using AI</span>
+
+    </a>
+
+
+    <nav class="hidden md:flex items-center gap-8 text-sm">
+
+      <a href="#home" class="text-gray-300 hover:text-white transition">
+        Home
+      </a>
+
+      <a href="#workflow" class="text-gray-300 hover:text-white transition">
+        Workflow
+      </a>
+
+      <a href="#prediction" class="text-gray-300 hover:text-white transition">
+        Prediction
+      </a>
+
+      <a href="#sentiment" class="text-gray-300 hover:text-white transition">
+        Sentiment
+      </a>
+
+      <a href="#analysis" class="text-gray-300 hover:text-white transition">
+        Analysis
+      </a>
+
+      
+<button
+    type="button"
+    onclick="openLoginModal()"
+    class="text-gray-300 hover:text-white transition">
+    Login
+</button>
+  <!-- REGISTER --> <button type="button" onclick="openRegisterModal()" class="primary-btn px-5 py-2 rounded-full font-semibold"> Register </button>
+    </nav>
+
+  </div>
+
+</header>
+
+
+<main>
+
+
+<!-- =========================================================
+     HERO SECTION
+========================================================= -->
+
+<section
+  id="home"
+  class="min-h-screen flex items-center relative pt-24">
+
+  <div class="max-w-7xl mx-auto px-6 w-full">
+
+    <div class="grid lg:grid-cols-2 gap-14 items-center">
+
+
+      <!-- HERO TEXT -->
+
+      <div class="reveal">
+ 
+
+
+        <h1
+          class="text-5xl md:text-7xl font-extrabold leading-tight">
+
+          Predict the Market.
+
+          <br>
+
+          <span class="gradient-text">
+            Understand the News.
+          </span>
+
+        </h1>
+
+
+        <p
+          class="mt-7 text-lg text-gray-400 leading-relaxed max-w-xl">
+
+          An intelligent stock price prediction system combining
+          <strong class="text-white">LSTM deep learning</strong>
+          with
+          <strong class="text-white">VADER sentiment analysis</strong>
+          to generate meaningful
+          <strong class="text-white">Buy, Hold or Sell</strong>
+          investment insights.
+
+        </p>
+
+
+        <div class="flex flex-wrap gap-4 mt-9">
+
+          <a
+            href="#prediction"
+            class="primary-btn px-7 py-4 rounded-xl font-bold">
+
+            Start Prediction →
+
+          </a>
+
+
+          <a
+            href="#workflow"
+            class="glass px-7 py-4 rounded-xl font-bold hover:bg-white/10 transition">
+
+            Explore Workflow
+
+          </a>
+
+        </div>
+
+
+        <!-- SMALL STATS -->
+
+        <div
+          class="grid grid-cols-3 gap-4 mt-12 max-w-lg">
+
+          <div class="glass rounded-xl p-4">
+
+            <div class="text-2xl font-bold text-blue-400">
+              LSTM
+            </div>
+
+            <div class="text-xs text-gray-500 mt-1">
+              Deep Learning
+            </div>
+
+          </div>
+
+
+          <div class="glass rounded-xl p-4">
+
+            <div class="text-2xl font-bold text-purple-400">
+              VADER
+            </div>
+
+            <div class="text-xs text-gray-500 mt-1">
+              Sentiment
+            </div>
+
+          </div>
+
+
+          <div class="glass rounded-xl p-4">
+
+            <div class="text-2xl font-bold text-green-400">
+              3-Way
+            </div>
+
+            <div class="text-xs text-gray-500 mt-1">
+              Decision
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- HERO VISUAL -->
+ 
+<!-- =========================================================
+     INTERACTIVE MARKET PREDICTION CARD
+========================================================= -->
+
+<div class="reveal floating">
+
+  <div class="glass rounded-3xl p-6 glow-blue">
+
+    <!-- HEADER -->
+  
+
+
+    <!-- MARKET PRICE --> 
+
+   
+
+
+    <!-- INTERACTIVE CHART -->
+
+     
+
+    <div class="hero-image-slider" id="heroImageSlider">
+  <div class="hero-slides">
+    <img class="hero-slide active" src="../static/images/b1.jpg" alt="Stock market chart">
+    <img class="hero-slide" src="../static/images/b2.png">
+    <img class="hero-slide" src="../static/images/hero.png" alt="Financial market analysis">
+    <img class="hero-slide" src="https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1400&q=85" alt="Business and market growth">
+  </div>
+
+  <button class="hero-slider-btn hero-slider-prev" type="button" aria-label="Previous image">&#10094;</button>
+  <button class="hero-slider-btn hero-slider-next" type="button" aria-label="Next image">&#10095;</button>
+
+  <div class="hero-slider-dots">
+    <button class="hero-dot active" type="button" data-slide="0" aria-label="Slide 1"></button>
+    <button class="hero-dot" type="button" data-slide="1" aria-label="Slide 2"></button>
+    <button class="hero-dot" type="button" data-slide="2" aria-label="Slide 3"></button>
+    <button class="hero-dot" type="button" data-slide="3" aria-label="Slide 4"></button>
+  </div>
+</div>
+ 
+ 
+ </div>
+ 
+
+
+    <!-- MARKET METRICS -->
+  
+
+  </div>
+
+</div>
+ 
+ 
+
+      
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     PROJECT INTRO
+========================================================= -->
+
+<section class="py-24">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="text-center reveal">
+
+      <span class="text-blue-400 font-semibold">
+        PROPOSED SYSTEM
+      </span>
+
+      <h2 class="text-4xl md:text-5xl font-extrabold mt-3">
+        From Market Data to
+        <span class="gradient-text">
+          Investment Insight
+        </span>
+      </h2>
+
+      <p
+        class="text-gray-400 max-w-3xl mx-auto mt-5">
+
+        Our system combines historical stock price prediction
+        and financial news sentiment analysis to provide a
+        more comprehensive view of market behaviour.
+
+      </p>
+
+    </div>
+
+
+    <div
+      class="grid md:grid-cols-3 gap-6 mt-14">
+
+
+      <div
+        class="glass card rounded-2xl p-7 glow-blue reveal">
+
+        <div
+          class="w-14 h-14 rounded-xl bg-blue-500/15 flex items-center justify-center text-3xl">
+
+          📊
+
+        </div>
+
+        <h3 class="text-xl font-bold mt-6">
+          Price Prediction
+        </h3>
+
+        <p class="text-gray-400 mt-3">
+          LSTM learns historical stock-price patterns and
+          predicts future stock prices.
+        </p>
+
+      </div>
+
+
+      <div
+        class="glass card rounded-2xl p-7 glow-purple reveal">
+
+        <div
+          class="w-14 h-14 rounded-xl bg-purple-500/15 flex items-center justify-center text-3xl">
+
+          📰
+
+        </div>
+
+        <h3 class="text-xl font-bold mt-6">
+          News Sentiment
+        </h3>
+
+        <p class="text-gray-400 mt-3">
+          Financial news is collected and analyzed using
+          VADER sentiment analysis.
+        </p>
+
+      </div>
+
+
+      <div
+        class="glass card rounded-2xl p-7 glow-green reveal">
+
+        <div
+          class="w-14 h-14 rounded-xl bg-green-500/15 flex items-center justify-center text-3xl">
+
+          🎯
+
+        </div>
+
+        <h3 class="text-xl font-bold mt-6">
+          Investment Analysis
+        </h3>
+
+        <p class="text-gray-400 mt-3">
+          Prediction and sentiment information are converted
+          into Buy, Hold or Sell insights.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     WORKFLOW SECTION
+========================================================= -->
+
+<section
+  id="workflow"
+  class="py-28 relative">
+
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="text-center reveal">
+
+      <span class="text-purple-400 font-semibold">
+        SYSTEM WORKFLOW
+      </span>
+
+      <h2 class="text-4xl md:text-5xl font-extrabold mt-3">
+        How the System
+        <span class="gradient-text">
+          Works
+        </span>
+      </h2>
+
+      <p class="text-gray-400 mt-5 max-w-2xl mx-auto">
+
+        A complete pipeline that combines historical market
+        data, deep learning, financial news and sentiment analysis.
+
+      </p>
+
+    </div>
+
+
+    <div class="relative mt-20">
+
+      <div class="workflow-line"></div>
+
+
+      <!-- STEP 1 -->
+
+      <div class="relative flex items-center gap-8 mb-12 reveal">
+
+        <div
+          class="step-number bg-blue-600 shadow-lg shadow-blue-500/30">
+
+          01
+
+        </div>
+
+        <div
+          class="workflow-card glass card rounded-2xl p-7 flex-1">
+
+          <div class="text-blue-400 text-3xl">
+            👤
+          </div>
+
+          <h3 class="text-2xl font-bold mt-3">
+            User
+          </h3>
+
+          <p class="text-gray-400 mt-2">
+            The user interacts with the system through the
+            Streamlit dashboard.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- STEP 2 -->
+
+      <div class="relative flex items-center gap-8 mb-12 reveal">
+
+        <div
+          class="step-number bg-indigo-600">
+
+          02
+
+        </div>
+
+        <div
+          class="workflow-card glass card rounded-2xl p-7 flex-1">
+
+          <div class="text-indigo-400 text-3xl">
+            🏢
+          </div>
+
+          <h3 class="text-2xl font-bold mt-3">
+            Select Company
+          </h3>
+
+          <p class="text-gray-400 mt-2">
+            User selects the Indian stock/company to analyze.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- STEP 3 -->
+
+      <div class="relative flex items-center gap-8 mb-12 reveal">
+
+        <div
+          class="step-number bg-cyan-600">
+
+          03
+
+        </div>
+
+        <div
+          class="workflow-card glass card rounded-2xl p-7 flex-1">
+
+          <div class="text-cyan-400 text-3xl">
+            📈
+          </div>
+
+          <h3 class="text-2xl font-bold mt-3">
+            Historical Stock Data
+          </h3>
+
+          <p class="text-gray-400 mt-2">
+            Historical market data is collected using
+            <strong class="text-white">yfinance</strong>.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- STEP 4 -->
+
+      <div class="relative flex items-center gap-8 mb-12 reveal">
+
+        <div
+          class="step-number bg-teal-600">
+
+          04
+
+        </div>
+
+        <div
+          class="workflow-card glass card rounded-2xl p-7 flex-1">
+
+          <div class="text-teal-400 text-3xl">
+            🧹
+          </div>
+
+          <h3 class="text-2xl font-bold mt-3">
+            Data Preprocessing
+          </h3>
+
+          <p class="text-gray-400 mt-2">
+            Raw stock data is cleaned, transformed and prepared
+            for the prediction model.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- STEP 5 -->
+
+      <div class="relative flex items-center gap-8 mb-12 reveal">
+
+        <div
+          class="step-number bg-purple-600">
+
+          05
+
+        </div>
+
+        <div
+          class="workflow-card glass card rounded-2xl p-7 flex-1 glow-purple">
+
+          <div class="text-purple-400 text-3xl">
+            🧠
+          </div>
+
+          <h3 class="text-2xl font-bold mt-3">
+            LSTM Model Training
+          </h3>
+
+          <p class="text-gray-400 mt-2">
+            Long Short-Term Memory neural networks learn
+            sequential patterns from historical stock prices.
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+
+            <span class="px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 text-xs">
+              Deep Learning
+            </span>
+
+            <span class="px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 text-xs">
+              Time Series
+            </span>
+
+            <span class="px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 text-xs">
+              Sequential Data
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- STEP 6 -->
+
+      <div class="relative flex items-center gap-8 mb-12 reveal">
+
+        <div
+          class="step-number bg-violet-600">
+
+          06
+
+        </div>
+
+        <div
+          class="workflow-card glass card rounded-2xl p-7 flex-1">
+
+          <div class="text-violet-400 text-3xl">
+            🔮
+          </div>
+
+          <h3 class="text-2xl font-bold mt-3">
+            Stock Price Prediction
+          </h3>
+
+          <p class="text-gray-400 mt-2">
+            The trained LSTM model predicts the future stock
+            price based on historical patterns.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- STEP 7 -->
+
+      <div class="relative flex items-center gap-8 mb-12 reveal">
+
+        <div
+          class="step-number bg-pink-600">
+
+          07
+
+        </div>
+
+        <div
+          class="workflow-card glass card rounded-2xl p-7 flex-1 glow-pink">
+
+          <div class="text-pink-400 text-3xl">
+            📰
+          </div>
+
+          <h3 class="text-2xl font-bold mt-3">
+            News Collection
+          </h3>
+
+          <p class="text-gray-400 mt-2">
+            Relevant financial news articles related to the
+            selected company are collected for analysis.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- STEP 8 -->
+
+      <div class="relative flex items-center gap-8 mb-12 reveal">
+
+        <div
+          class="step-number bg-fuchsia-600">
+
+          08
+
+        </div>
+
+        <div
+          class="workflow-card glass card rounded-2xl p-7 flex-1">
+
+          <div class="text-fuchsia-400 text-3xl">
+            😊
+          </div>
+
+          <h3 class="text-2xl font-bold mt-3">
+            VADER Sentiment Analysis
+          </h3>
+
+          <p class="text-gray-400 mt-2">
+            News headlines are analyzed using VADER to determine
+            positive, neutral or negative sentiment.
+          </p>
+
+          <div class="grid grid-cols-3 gap-3 mt-5">
+
+            <div class="bg-green-500/10 border border-green-500/20 rounded-xl p-3 text-center">
+
+              <div class="text-green-400 font-bold">
+                Positive
+              </div>
+
+            </div>
+
+            <div class="bg-gray-500/10 border border-gray-500/20 rounded-xl p-3 text-center">
+
+              <div class="text-gray-300 font-bold">
+                Neutral
+              </div>
+
+            </div>
+
+            <div class="bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-center">
+
+              <div class="text-red-400 font-bold">
+                Negative
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- STEP 9 -->
+
+      <div class="relative flex items-center gap-8 mb-12 reveal">
+
+        <div
+          class="step-number bg-orange-600">
+
+          09
+
+        </div>
+
+        <div
+          class="workflow-card glass card rounded-2xl p-7 flex-1">
+
+          <div class="text-orange-400 text-3xl">
+            🎯
+          </div>
+
+          <h3 class="text-2xl font-bold mt-3">
+            Investment Analysis
+          </h3>
+
+          <p class="text-gray-400 mt-2">
+            The system combines prediction and sentiment
+            information to generate an investment-oriented signal.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- STEP 10 -->
+
+      <div class="relative flex items-center gap-8 reveal">
+
+        <div
+          class="step-number bg-green-600">
+
+          10
+
+        </div>
+
+        <div
+          class="workflow-card glass card rounded-2xl p-7 flex-1 glow-green">
+
+          <div class="text-green-400 text-3xl">
+            📊
+          </div>
+
+          <h3 class="text-2xl font-bold mt-3">
+            Dashboard & Report
+          </h3>
+
+          <p class="text-gray-400 mt-2">
+            Final prediction, sentiment and Buy/Hold/Sell
+            analysis are displayed using Streamlit.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     PREDICTION SECTION
+========================================================= -->
+
+<section
+  id="prediction"
+  class="py-28">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="text-center reveal">
+
+      <span class="text-blue-400 font-semibold">
+        LSTM PREDICTION
+      </span>
+
+      <h2 class="text-4xl md:text-5xl font-extrabold mt-3">
+        Stock Price
+        <span class="gradient-text">
+          Prediction
+        </span>
+      </h2>
+
+      <p class="text-gray-400 mt-5 max-w-2xl mx-auto">
+        LSTM processes historical stock sequences to estimate
+        future price movement.
+      </p>
+
+    </div>
+
+
+    <div
+      class="grid lg:grid-cols-2 gap-8 mt-14">
+
+
+      <!-- INPUT CARD -->
+
+      <div
+        class="glass card rounded-3xl p-8 glow-blue reveal">
+
+        <h3 class="text-2xl font-bold">
+          Select Stock
+        </h3>
+
+        <p class="text-gray-500 mt-2">
+          Choose the company for analysis.
+        </p>
+
+
+        <label class="block mt-8 text-sm text-gray-400">
+          Company
+        </label>
+
+        <select
+          id="company"
+          class="w-full mt-2 p-4 rounded-xl bg-gray-900 border border-white/10 outline-none">
+
+          <option value="RELIANCE.NS">
+            Reliance Industries
+          </option>
+
+          <option value="TCS.NS">
+            Tata Consultancy Services
+          </option>
+
+          <option value="INFY.NS">
+            Infosys
+          </option>
+
+          <option value="HDFCBANK.NS">
+            HDFC Bank
+          </option>
+
+          <option value="ICICIBANK.NS">
+            ICICI Bank
+          </option>
+
+          <option value="SBIN.NS">
+            State Bank of India
+          </option>
+
+        </select>
+
+
+        <label class="block mt-6 text-sm text-gray-400">
+          Prediction Period
+        </label>
+
+        <select
+          id="period"
+          class="w-full mt-2 p-4 rounded-xl bg-gray-900 border border-white/10 outline-none">
+
+          <option value="1">
+            Next Trading Day
+          </option>
+
+          <option value="5">
+            Next 5 Trading Days
+          </option>
+
+          <option value="10">
+            Next 10 Trading Days
+          </option>
+
+        </select>
+
+
+        <button
+          onclick="generatePrediction()"
+          class="primary-btn w-full mt-8 p-4 rounded-xl font-bold">
+
+          Generate LSTM Prediction
+
+        </button>
+
+      </div>
+
+
+      <!-- RESULT CARD -->
+
+      <div
+        class="glass card rounded-3xl p-8 glow-purple reveal">
+
+        <div class="flex justify-between items-center">
+
+          <div>
+
+            <p class="text-gray-500">
+              Predicted Price
+            </p>
+
+            <h3
+              id="predictionValue"
+              class="text-5xl font-extrabold mt-2">
+
+              ₹2,485.60
+
+            </h3>
+
+          </div>
+
+
+          <div
+            class="w-16 h-16 rounded-2xl bg-purple-500/15 flex items-center justify-center text-3xl">
+
+            🧠
+
+          </div>
+
+        </div>
+
+
+        <div class="chart mt-8">
+
+          <svg viewBox="0 0 600 180"
+               preserveAspectRatio="none">
+
+            <polyline
+              points="0,150 80,140 130,145 190,110 240,120 300,85 350,100 410,65 470,80 520,45 600,30"
+              fill="none"
+              stroke="#a78bfa"
+              stroke-width="5"/>
+
+          </svg>
+
+        </div>
+
+
+        <div
+          class="mt-6 grid grid-cols-2 gap-4">
+
+          <div class="bg-white/5 rounded-xl p-4">
+
+            <p class="text-gray-500 text-sm">
+              Model
+            </p>
+
+            <p class="font-bold mt-1">
+              LSTM
+            </p>
+
+          </div>
+
+
+          <div class="bg-white/5 rounded-xl p-4">
+
+            <p class="text-gray-500 text-sm">
+              Status
+            </p>
+
+            <p class="text-green-400 font-bold mt-1">
+              Ready
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     SENTIMENT SECTION
+========================================================= -->
+
+<section
+  id="sentiment"
+  class="py-28">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="text-center reveal">
+
+      <span class="text-pink-400 font-semibold">
+        NEWS INTELLIGENCE
+      </span>
+
+      <h2 class="text-4xl md:text-5xl font-extrabold mt-3">
+        VADER
+        <span class="gradient-text">
+          Sentiment Analysis
+        </span>
+      </h2>
+
+      <p class="text-gray-400 max-w-2xl mx-auto mt-5">
+
+        Financial news provides additional information about
+        market sentiment and investor perception.
+
+      </p>
+
+    </div>
+
+
+    <div
+      class="grid md:grid-cols-3 gap-6 mt-14">
+
+
+      <!-- POSITIVE -->
+
+      <div
+        class="glass card rounded-3xl p-7 border-green-500/20 glow-green reveal">
+
+        <div class="text-5xl">
+          😊
+        </div>
+
+        <h3 class="text-2xl font-bold text-green-400 mt-5">
+          Positive
+        </h3>
+
+        <p class="text-gray-400 mt-3">
+          Positive financial news may indicate favourable
+          market sentiment.
+        </p>
+
+        <div class="mt-6 text-4xl font-extrabold">
+          72%
+        </div>
+
+      </div>
+
+
+      <!-- NEUTRAL -->
+
+      <div
+        class="glass card rounded-3xl p-7 reveal">
+
+        <div class="text-5xl">
+          😐
+        </div>
+
+        <h3 class="text-2xl font-bold text-gray-300 mt-5">
+          Neutral
+        </h3>
+
+        <p class="text-gray-400 mt-3">
+          Neutral news represents information without a strong
+          positive or negative sentiment.
+        </p>
+
+        <div class="mt-6 text-4xl font-extrabold">
+          18%
+        </div>
+
+      </div>
+
+
+      <!-- NEGATIVE -->
+
+      <div
+        class="glass card rounded-3xl p-7 glow-pink reveal">
+
+        <div class="text-5xl">
+          😟
+        </div>
+
+        <h3 class="text-2xl font-bold text-red-400 mt-5">
+          Negative
+        </h3>
+
+        <p class="text-gray-400 mt-3">
+          Negative news may indicate uncertainty or adverse
+          market sentiment.
+        </p>
+
+        <div class="mt-6 text-4xl font-extrabold">
+          10%
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- NEWS CARDS -->
+
+    <div class="mt-12 space-y-4">
+
+      <div
+        class="glass card rounded-2xl p-6 flex items-center justify-between reveal">
+
+        <div class="flex items-center gap-5">
+
+          <div class="text-3xl">
+            📰
+          </div>
+
+          <div>
+
+            <h4 class="font-bold">
+              Market outlook remains positive
+            </h4>
+
+            <p class="text-sm text-gray-500 mt-1">
+              Financial News Analysis
+            </p>
+
+          </div>
+
+        </div>
+
+        <span
+          class="px-4 py-2 rounded-full bg-green-500/10 text-green-400 text-sm">
+
+          Positive
+
+        </span>
+
+      </div>
+
+
+      <div
+        class="glass card rounded-2xl p-6 flex items-center justify-between reveal">
+
+        <div class="flex items-center gap-5">
+
+          <div class="text-3xl">
+            📰
+          </div>
+
+          <div>
+
+            <h4 class="font-bold">
+              Investors monitor upcoming market developments
+            </h4>
+
+            <p class="text-sm text-gray-500 mt-1">
+              Financial News Analysis
+            </p>
+
+          </div>
+
+        </div>
+
+        <span
+          class="px-4 py-2 rounded-full bg-gray-500/10 text-gray-300 text-sm">
+
+          Neutral
+
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     INVESTMENT ANALYSIS
+========================================================= -->
+
+<section
+  id="analysis"
+  class="py-28 relative">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="text-center reveal">
+
+      <span class="text-green-400 font-semibold">
+        DECISION SUPPORT
+      </span>
+
+      <h2 class="text-4xl md:text-5xl font-extrabold mt-3">
+
+        Investment
+        <span class="gradient-text">
+          Analysis
+        </span>
+
+      </h2>
+
+      <p class="text-gray-400 mt-5 max-w-2xl mx-auto">
+
+        The system presents a simple Buy, Hold or Sell
+        interpretation based on the generated analysis.
+
+      </p>
+
+    </div>
+
+
+    <div
+      class="grid md:grid-cols-3 gap-7 mt-14">
+
+
+      <!-- BUY -->
+
+      <div
+        class="glass card rounded-3xl p-8 border border-green-500/20 glow-green reveal">
+
+        <div
+          class="w-16 h-16 rounded-2xl bg-green-500/15 flex items-center justify-center text-4xl">
+
+          🟢
+
+        </div>
+
+        <h3 class="text-3xl font-extrabold text-green-400 mt-6">
+          BUY
+        </h3>
+
+        <p class="text-gray-400 mt-4">
+          Indicates a comparatively favourable prediction
+          and sentiment combination.
+        </p>
+
+        <div
+          class="mt-6 h-2 rounded-full bg-green-500/20">
+
+          <div
+            class="h-full w-4/5 rounded-full bg-green-500">
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- HOLD -->
+
+      <div
+        class="glass card rounded-3xl p-8 reveal">
+
+        <div
+          class="w-16 h-16 rounded-2xl bg-yellow-500/15 flex items-center justify-center text-4xl">
+
+          🟡
+
+        </div>
+
+        <h3 class="text-3xl font-extrabold text-yellow-400 mt-6">
+          HOLD
+        </h3>
+
+        <p class="text-gray-400 mt-4">
+          Indicates relatively uncertain or balanced signals
+          from the available analysis.
+        </p>
+
+        <div
+          class="mt-6 h-2 rounded-full bg-yellow-500/20">
+
+          <div
+            class="h-full w-1/2 rounded-full bg-yellow-500">
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- SELL -->
+
+      <div
+        class="glass card rounded-3xl p-8 glow-pink reveal">
+
+        <div
+          class="w-16 h-16 rounded-2xl bg-red-500/15 flex items-center justify-center text-4xl">
+
+          🔴
+
+        </div>
+
+        <h3 class="text-3xl font-extrabold text-red-400 mt-6">
+          SELL
+        </h3>
+
+        <p class="text-gray-400 mt-4">
+          Indicates comparatively unfavourable prediction
+          and sentiment signals.
+        </p>
+
+        <div
+          class="mt-6 h-2 rounded-full bg-red-500/20">
+
+          <div
+            class="h-full w-1/4 rounded-full bg-red-500">
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- FINAL SIGNAL -->
+
+    <div
+      class="glass rounded-3xl p-8 mt-12 text-center glow-green reveal">
+
+      <p class="text-gray-500">
+        Current Example Signal
+      </p>
+
+      <div
+        class="text-6xl font-extrabold text-green-400 mt-3">
+
+        BUY
+
+      </div>
+
+      <p class="text-gray-400 mt-3">
+
+        LSTM prediction + positive VADER sentiment
+
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     DASHBOARD SECTION
+========================================================= -->
+
+<section
+  id="dashboard"
+  class="py-28">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="glass rounded-3xl p-10 md:p-14 glow-blue reveal">
+
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+
+
+        <div>
+
+          <span class="text-cyan-400 font-semibold">
+            STREAMLIT DASHBOARD
+          </span>
+
+          <h2
+            class="text-4xl md:text-5xl font-extrabold mt-4">
+
+            One Dashboard.
+            <br>
+
+            <span class="gradient-text">
+              Complete Analysis.
+            </span>
+
+          </h2>
+
+          <p class="text-gray-400 mt-6 leading-relaxed">
+
+            The final system brings stock data, LSTM predictions,
+            financial news, VADER sentiment and investment analysis
+            together into an interactive Streamlit dashboard.
+
+          </p>
+
+
+          <div class="grid grid-cols-2 gap-4 mt-8">
+
+            <div class="bg-white/5 rounded-xl p-5">
+
+              <div class="text-blue-400 text-2xl">
+                📈
+              </div>
+
+              <p class="font-bold mt-2">
+                Price Charts
+              </p>
+
+            </div>
+
+
+            <div class="bg-white/5 rounded-xl p-5">
+
+              <div class="text-purple-400 text-2xl">
+                🧠
+              </div>
+
+              <p class="font-bold mt-2">
+                LSTM Results
+              </p>
+
+            </div>
+
+
+            <div class="bg-white/5 rounded-xl p-5">
+
+              <div class="text-pink-400 text-2xl">
+                📰
+              </div>
+
+              <p class="font-bold mt-2">
+                News Sentiment
+              </p>
+
+            </div>
+
+
+            <div class="bg-white/5 rounded-xl p-5">
+
+              <div class="text-green-400 text-2xl">
+                🎯
+              </div>
+
+              <p class="font-bold mt-2">
+                Buy/Hold/Sell
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- DASHBOARD MOCKUP -->
+
+        <div class="glass rounded-2xl p-5">
+
+          <div
+            class="flex items-center justify-between mb-5">
+
+            <div>
+
+              <p class="text-xs text-gray-500">
+                STREAMLIT
+              </p>
+
+              <h3 class="font-bold">
+                Stock Analysis Dashboard
+              </h3>
+
+            </div>
+
+            <div
+              class="w-3 h-3 rounded-full bg-green-400 animate-pulse">
+            </div>
+
+          </div>
+
+
+          <div
+            class="grid grid-cols-2 gap-3">
+
+            <div
+              class="bg-blue-500/10 rounded-xl p-4">
+
+              <p class="text-xs text-gray-500">
+                Current Price
+              </p>
+
+              <p class="font-bold text-xl mt-1">
+                ₹2,415
+              </p>
+
+            </div>
+
+
+            <div
+              class="bg-purple-500/10 rounded-xl p-4">
+
+              <p class="text-xs text-gray-500">
+                Predicted
+              </p>
+
+              <p class="font-bold text-xl mt-1">
+                ₹2,485
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div
+            class="bg-white/5 rounded-xl p-5 mt-3">
+
+            <p class="text-xs text-gray-500">
+              Prediction Trend
+            </p>
+
+            <div class="chart mt-3">
+
+              <svg viewBox="0 0 600 180"
+                   preserveAspectRatio="none">
+
+                <polyline
+                  points="0,145 80,130 130,140 180,110 230,120 290,85 340,100 390,70 450,75 510,45 600,25"
+                  fill="none"
+                  stroke="#22d3ee"
+                  stroke-width="5"/>
+
+              </svg>
+
+            </div>
+
+          </div>
+
+
+          <div
+            class="grid grid-cols-3 gap-3 mt-3">
+
+            <div
+              class="bg-green-500/10 rounded-xl p-4 text-center">
+
+              <div class="text-green-400 font-bold">
+                Positive
+              </div>
+
+              <div class="text-xs text-gray-500 mt-1">
+                Sentiment
+              </div>
+
+            </div>
+
+
+            <div
+              class="bg-green-500/10 rounded-xl p-4 text-center">
+
+              <div class="text-green-400 font-bold">
+                BUY
+              </div>
+
+              <div class="text-xs text-gray-500 mt-1">
+                Signal
+              </div>
+
+            </div>
+
+
+            <div
+              class="bg-purple-500/10 rounded-xl p-4 text-center">
+
+              <div class="text-purple-400 font-bold">
+                LSTM
+              </div>
+
+              <div class="text-xs text-gray-500 mt-1">
+                Model
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     TECHNOLOGY STACK
+========================================================= -->
+
+<section class="py-24">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="text-center reveal">
+
+      <span class="text-blue-400 font-semibold">
+        TECHNOLOGY STACK
+      </span>
+
+      <h2 class="text-4xl font-extrabold mt-3">
+        Technologies Used
+      </h2>
+
+    </div>
+
+
+    <div
+      class="grid grid-cols-2 md:grid-cols-4 gap-5 mt-12">
+
+
+      <div
+        class="glass card rounded-2xl p-7 text-center reveal">
+
+        <div class="text-4xl">
+          🐍
+        </div>
+
+        <h3 class="font-bold mt-4">
+          Python
+        </h3>
+
+        <p class="text-gray-500 text-sm mt-1">
+          Programming
+        </p>
+
+      </div>
+
+
+      <div
+        class="glass card rounded-2xl p-7 text-center reveal">
+
+        <div class="text-4xl">
+          📈
+        </div>
+
+        <h3 class="font-bold mt-4">
+          yfinance
+        </h3>
+
+        <p class="text-gray-500 text-sm mt-1">
+          Stock Data
+        </p>
+
+      </div>
+
+
+      <div
+        class="glass card rounded-2xl p-7 text-center reveal">
+
+        <div class="text-4xl">
+          🧠
+        </div>
+
+        <h3 class="font-bold mt-4">
+          LSTM
+        </h3>
+
+        <p class="text-gray-500 text-sm mt-1">
+          Deep Learning
+        </p>
+
+      </div>
+
+
+      <div
+        class="glass card rounded-2xl p-7 text-center reveal">
+
+        <div class="text-4xl">
+          😊
+        </div>
+
+        <h3 class="font-bold mt-4">
+          VADER
+        </h3>
+
+        <p class="text-gray-500 text-sm mt-1">
+          Sentiment
+        </p>
+
+      </div>
+
+
+      <div
+        class="glass card rounded-2xl p-7 text-center reveal">
+
+        <div class="text-4xl">
+          📰
+        </div>
+
+        <h3 class="font-bold mt-4">
+          News Data
+        </h3>
+
+        <p class="text-gray-500 text-sm mt-1">
+          Financial News
+        </p>
+
+      </div>
+
+
+      <div
+        class="glass card rounded-2xl p-7 text-center reveal">
+
+        <div class="text-4xl">
+          📊
+        </div>
+
+        <h3 class="font-bold mt-4">
+          Pandas
+        </h3>
+
+        <p class="text-gray-500 text-sm mt-1">
+          Data Processing
+        </p>
+
+      </div>
+
+
+      <div
+        class="glass card rounded-2xl p-7 text-center reveal">
+
+        <div class="text-4xl">
+          📉
+        </div>
+
+        <h3 class="font-bold mt-4">
+          NumPy
+        </h3>
+
+        <p class="text-gray-500 text-sm mt-1">
+          Numerical Computing
+        </p>
+
+      </div>
+
+
+      <div
+        class="glass card rounded-2xl p-7 text-center reveal">
+
+        <div class="text-4xl">
+          ⚡
+        </div>
+
+        <h3 class="font-bold mt-4">
+          Streamlit
+        </h3>
+
+        <p class="text-gray-500 text-sm mt-1">
+          Dashboard
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     FINAL CTA
+========================================================= -->
+
+<section class="py-28">
+
+  <div class="max-w-5xl mx-auto px-6 text-center">
+
+    <div
+      class="glass rounded-3xl p-12 md:p-16 glow-purple reveal">
+
+      <div class="text-5xl">
+        🚀
+      </div>
+
+      <h2
+        class="text-4xl md:text-5xl font-extrabold mt-6">
+
+        Ready to Analyze the
+        <span class="gradient-text">
+          Market?
+        </span>
+
+      </h2>
+
+      <p
+        class="text-gray-400 max-w-2xl mx-auto mt-5">
+
+        Explore historical stock data, generate LSTM predictions,
+        analyze financial news sentiment and view the final
+        investment signal.
+
+      </p>
+
+      <a
+        href="#prediction"
+        class="primary-btn inline-block px-8 py-4 rounded-xl font-bold mt-8">
+
+        Launch Prediction System →
+
+      </a>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+</main>
+
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
+
+<footer
+  class="border-t border-white/10">
+
+  <div
+    class="max-w-7xl mx-auto px-6 py-10">
+
+    <div
+      class="flex flex-col md:flex-row justify-between gap-6">
+
+      <div>
+
+        <h3 class="font-extrabold text-xl">
+          Stock<span class="gradient-text">
+            Predict AI
+          </span>
+        </h3>
+
+        <p class="text-gray-500 text-sm mt-2">
+          AI-based stock price prediction and sentiment analysis.
+        </p>
+
+      </div>
+
+
+      <div class="text-sm text-gray-500">
+
+        <p>
+          LSTM • yfinance • VADER • Streamlit
+        </p>
+
+        <p class="mt-2">
+          Academic Project • 2026
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div
+      class="border-t border-white/10 mt-8 pt-6 text-center text-gray-600 text-sm">
+
+      © 2026 Stock Price Prediction System.
+      All rights reserved.
+
+    </div>
+
+  </div>
+
+</footer>
+ ```html
+<!-- =========================================================
+     REGISTRATION MODAL
+========================================================= -->
+
+<div id="registerModal"
+     class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+
+    <!-- BACKDROP -->
+    <div
+        class="absolute inset-0 bg-black/75 backdrop-blur-md"
+        onclick="closeRegisterModal()">
+    </div>
+
+
+    <!-- =====================================================
+         COLORFUL MODAL
+    ====================================================== -->
+
+    <div class="relative w-full max-w-4xl max-h-[92vh]
+                overflow-y-auto rounded-3xl
+
+                bg-gradient-to-br
+                from-slate-950
+                via-blue-950
+                to-purple-950
+
+                border border-cyan-400/30
+
+                shadow-2xl
+                shadow-cyan-500/20">
+
+
+        <!-- =================================================
+             COLOR GLOW EFFECTS
+        ================================================== -->
+
+        <div class="absolute -top-32 -left-32
+                    w-80 h-80
+                    bg-cyan-500/25
+                    rounded-full
+                    blur-3xl
+                    pointer-events-none">
+        </div>
+
+        <div class="absolute -top-20 right-0
+                    w-72 h-72
+                    bg-blue-600/20
+                    rounded-full
+                    blur-3xl
+                    pointer-events-none">
+        </div>
+
+        <div class="absolute -bottom-32 -right-20
+                    w-96 h-96
+                    bg-purple-600/30
+                    rounded-full
+                    blur-3xl
+                    pointer-events-none">
+        </div>
+
+        <div class="absolute bottom-1/3 -left-20
+                    w-64 h-64
+                    bg-indigo-500/15
+                    rounded-full
+                    blur-3xl
+                    pointer-events-none">
+        </div>
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <div class="relative z-10 px-8 py-6
+
+                    bg-gradient-to-r
+                    from-cyan-500/10
+                    via-blue-500/10
+                    to-purple-500/10
+
+                    border-b border-white/10">
+
+            <div class="flex items-center justify-between">
+
+                <div>
+
+                    <div class="flex items-center gap-2 mb-1">
+
+                        <span class="w-2 h-2
+                                     rounded-full
+                                     bg-cyan-400
+                                     shadow-lg
+                                     shadow-cyan-400/50">
+                        </span>
+
+                        <p class="text-cyan-400
+                                  text-xs
+                                  font-bold
+                                  tracking-widest
+                                  uppercase">
+                            Stock Predict AI
+                        </p>
+
+                    </div>
+
+
+                    <h2 class="text-2xl md:text-3xl
+                               font-extrabold
+                               text-white">
+
+                        Create Your Account
+
+                    </h2>
+
+
+                    <p class="text-gray-300
+                              text-sm
+                              mt-1">
+
+                        Register to access AI stock prediction
+                        and market analysis.
+
+                    </p>
+
+                </div>
+
+
+                <!-- CLOSE BUTTON -->
+
+                <button
+                    type="button"
+                    onclick="closeRegisterModal()"
+                    class="flex-shrink-0
+                           w-10 h-10
+                           rounded-full
+
+                           bg-white/10
+                           hover:bg-red-500/20
+
+                           border border-white/10
+                           hover:border-red-400/30
+
+                           text-gray-300
+                           hover:text-red-400
+
+                           transition-all duration-300
+                           text-xl">
+
+                    &times;
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             FORM CONTENT
+        ================================================== -->
+
+        <div class="relative z-10 p-6 md:p-8">
+
+
+            <!-- MESSAGE -->
+
+            <div
+                id="registerMessage"
+                class="hidden mb-6
+                       rounded-xl
+                       px-4 py-3
+                       text-sm">
+            </div>
+
+
+            <!-- =================================================
+                 FORM
+            ================================================== -->
+
+            <form id="registerForm">
+
+                {% csrf_token %}
+
+
+                <div class="grid md:grid-cols-2 gap-5">
+
+
+                    <!-- USERNAME -->
+
+                    <div>
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            Username
+
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+
+                            placeholder="Enter your name"
+
+                            class="w-full
+                                   p-3.5
+                                   rounded-xl
+
+                                   bg-white/95
+                                   text-gray-900
+
+                                   border
+                                   border-white/30
+
+                                   placeholder-gray-500
+
+                                   focus:bg-white
+                                   focus:border-cyan-400
+
+                                   focus:ring-2
+                                   focus:ring-cyan-400/20
+
+                                   outline-none
+
+                                   transition-all duration-200"
+
+                            pattern="^[A-Za-z\s]{1,}[\.]{0,1}[A-Za-z\s]{0,}$"
+
+                            required>
+
+                    </div>
+
+
+                    <!-- USER ID -->
+
+                    <div>
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            User ID
+
+                        </label>
+
+                        <input
+                            type="text"
+                            name="userid"
+
+                            placeholder="Choose a User ID"
+
+                            class="w-full
+                                   p-3.5
+                                   rounded-xl
+
+                                   bg-white/95
+                                   text-gray-900
+
+                                   border
+                                   border-white/30
+
+                                   placeholder-gray-500
+
+                                   focus:bg-white
+                                   focus:border-cyan-400
+
+                                   focus:ring-2
+                                   focus:ring-cyan-400/20
+
+                                   outline-none
+
+                                   transition-all duration-200"
+
+                            required>
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+
+                    <div>
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            Password
+
+                        </label>
+
+                        <input
+                            type="password"
+                            name="pass"
+
+                            placeholder="Create a password"
+
+                            class="w-full
+                                   p-3.5
+                                   rounded-xl
+
+                                   bg-white/95
+                                   text-gray-900
+
+                                   border
+                                   border-white/30
+
+                                   placeholder-gray-500
+
+                                   focus:bg-white
+                                   focus:border-cyan-400
+
+                                   focus:ring-2
+                                   focus:ring-cyan-400/20
+
+                                   outline-none
+
+                                   transition-all duration-200"
+
+                            pattern="^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$"
+
+                            required>
+
+                        <p class="text-xs
+                                  text-gray-400
+                                  mt-1.5">
+
+                            Minimum 8 characters with a letter,
+                            number and special character.
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- MOBILE -->
+
+                    <div>
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            Mobile Number
+
+                        </label>
+
+
+                        <input
+                            type="hidden"
+                            name="culture"
+                            value="Indian">
+
+
+                        <input
+                            type="text"
+                            name="mobile"
+
+                            maxlength="10"
+
+                            placeholder="10-digit mobile number"
+
+                            class="w-full
+                                   p-3.5
+                                   rounded-xl
+
+                                   bg-white/95
+                                   text-gray-900
+
+                                   border
+                                   border-white/30
+
+                                   placeholder-gray-500
+
+                                   focus:bg-white
+                                   focus:border-cyan-400
+
+                                   focus:ring-2
+                                   focus:ring-cyan-400/20
+
+                                   outline-none
+
+                                   transition-all duration-200"
+
+                            pattern="^\d{10}$"
+
+                            required>
+
+                    </div>
+
+
+                    <!-- EMAIL -->
+
+                    <div>
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            Email
+
+                        </label>
+
+                        <input
+                            type="email"
+                            name="email"
+
+                            placeholder="example@email.com"
+
+                            class="w-full
+                                   p-3.5
+                                   rounded-xl
+
+                                   bg-white/95
+                                   text-gray-900
+
+                                   border
+                                   border-white/30
+
+                                   placeholder-gray-500
+
+                                   focus:bg-white
+                                   focus:border-cyan-400
+
+                                   focus:ring-2
+                                   focus:ring-cyan-400/20
+
+                                   outline-none
+
+                                   transition-all duration-200"
+
+                            required>
+
+                    </div>
+
+
+                    <!-- STATE -->
+
+                    <div>
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            State
+
+                        </label>
+
+                        <select
+                            name="state"
+                            id="registerState"
+
+                            onchange="makeGetRequest(this.value)"
+
+                            class="w-full
+                                   p-3.5
+                                   rounded-xl
+
+                                   bg-white/95
+                                   text-gray-900
+
+                                   border
+                                   border-white/30
+
+                                   focus:bg-white
+                                   focus:border-cyan-400
+
+                                   focus:ring-2
+                                   focus:ring-cyan-400/20
+
+                                   outline-none
+
+                                   transition-all duration-200"
+
+                            required>
+
+                            <option value="">
+                                -- Select State --
+                            </option>
+
+                            {% for rec in list %}
+
+                                {% for val in rec %}
+
+                                    <option value="{{ val }}">
+                                        {{ val }}
+                                    </option>
+
+                                {% endfor %}
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- CITY -->
+
+                    <div>
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            City
+
+                        </label>
+
+                        <div id="cities">
+
+                            <select
+                                name="cities"
+                                id="registerCity"
+
+                                class="w-full
+                                       p-3.5
+                                       rounded-xl
+
+                                       bg-white/95
+                                       text-gray-900
+
+                                       border
+                                       border-white/30
+
+                                       focus:bg-white
+                                       focus:border-cyan-400
+
+                                       focus:ring-2
+                                       focus:ring-cyan-400/20
+
+                                       outline-none
+
+                                       transition-all duration-200"
+
+                                required>
+
+                                <option value="">
+                                    -- Select City --
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DOB -->
+
+                    <div>
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            Date of Birth
+
+                        </label>
+
+                        <input
+                            type="date"
+                            name="dob"
+
+                            min="1923-01-01"
+                            max="2013-01-01"
+
+                            class="w-full
+                                   p-3.5
+                                   rounded-xl
+
+                                   bg-white/95
+                                   text-gray-900
+
+                                   border
+                                   border-white/30
+
+                                   focus:bg-white
+                                   focus:border-cyan-400
+
+                                   focus:ring-2
+                                   focus:ring-cyan-400/20
+
+                                   outline-none
+
+                                   transition-all duration-200"
+
+                            required>
+
+                    </div>
+
+
+                    <!-- GENDER -->
+
+                    <div>
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            Gender
+
+                        </label>
+
+
+                        <div class="flex gap-4">
+
+
+                            <label class="flex-1
+                                          flex
+                                          items-center
+                                          gap-3
+                                          p-3.5
+                                          rounded-xl
+
+                                          bg-white/10
+                                          hover:bg-white/15
+
+                                          border
+                                          border-white/10
+
+                                          cursor-pointer
+                                          transition">
+
+                                <input
+                                    type="radio"
+                                    name="gender"
+                                    value="Male"
+                                    checked
+                                    class="accent-cyan-400">
+
+                                <span class="text-white text-sm">
+                                    Male
+                                </span>
+
+                            </label>
+
+
+                            <label class="flex-1
+                                          flex
+                                          items-center
+                                          gap-3
+                                          p-3.5
+                                          rounded-xl
+
+                                          bg-white/10
+                                          hover:bg-white/15
+
+                                          border
+                                          border-white/10
+
+                                          cursor-pointer
+                                          transition">
+
+                                <input
+                                    type="radio"
+                                    name="gender"
+                                    value="Female"
+                                    class="accent-pink-400">
+
+                                <span class="text-white text-sm">
+                                    Female
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PROFESSION -->
+
+                    <div>
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            Profession
+
+                        </label>
+
+                        <select
+                            name="prof"
+
+                            class="w-full
+                                   p-3.5
+                                   rounded-xl
+
+                                   bg-white/95
+                                   text-gray-900
+
+                                   border
+                                   border-white/30
+
+                                   focus:bg-white
+                                   focus:border-cyan-400
+
+                                   focus:ring-2
+                                   focus:ring-cyan-400/20
+
+                                   outline-none
+
+                                   transition-all duration-200"
+
+                            required>
+
+                            <option value="">
+                                -- Select Profession --
+                            </option>
+
+                            <option value="IT Professional">
+                                IT Professional
+                            </option>
+
+                            <option value="Engineer">
+                                Engineer
+                            </option>
+
+                            <option value="Businessperson">
+                                Business Person
+                            </option>
+
+                            <option value="Banker">
+                                Banker
+                            </option>
+
+                            <option value="Doctor">
+                                Doctor
+                            </option>
+
+                            <option value="Freelancer">
+                                Freelancer
+                            </option>
+
+                            <option value="Student">
+                                Student
+                            </option>
+
+                            <option value="Teacher">
+                                Teacher
+                            </option>
+
+                            <option value="Other">
+                                Other
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ADDRESS -->
+
+                    <div class="md:col-span-2">
+
+                        <label class="block
+                                      text-sm
+                                      text-gray-200
+                                      font-medium
+                                      mb-2">
+
+                            Address
+
+                        </label>
+
+                        <textarea
+                            name="address"
+                            rows="3"
+
+                            placeholder="Enter your complete address"
+
+                            class="w-full
+                                   p-3.5
+                                   rounded-xl
+
+                                   bg-white/95
+                                   text-gray-900
+
+                                   border
+                                   border-white/30
+
+                                   placeholder-gray-500
+
+                                   focus:bg-white
+                                   focus:border-cyan-400
+
+                                   focus:ring-2
+                                   focus:ring-cyan-400/20
+
+                                   outline-none
+
+                                   resize-none
+
+                                   transition-all duration-200"
+
+                            required></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TERMS AND CONDITIONS -->
+                <div class="mt-6 rounded-xl border border-white/10 bg-white/5 p-4">
+                    <label for="termsCheckbox" class="flex items-start gap-3 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            id="termsCheckbox"
+                            name="terms_accepted"
+                            value="yes"
+                            required
+                            class="mt-1 h-4 w-4 shrink-0 accent-cyan-400 cursor-pointer">
+                        <span class="text-sm leading-6 text-gray-300">
+                            I have read and agree to the
+                            <button type="button" id="openTermsModal"
+                                    class="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200"
+                                    onclick="event.preventDefault(); event.stopPropagation(); openTermsAndConditions();">
+                                Terms and Conditions
+                            </button>
+                            and understand that stock predictions are estimates, not financial advice.
+                        </span>
+                    </label>
+                    <p id="termsError" class="hidden mt-2 text-sm text-red-400">
+                        Please accept the Terms and Conditions to create an account.
+                    </p>
+                </div>
+
+                <!-- =================================================
+                     FOOTER BUTTONS
+                ================================================== -->
+
+                <div class="flex
+                            flex-col-reverse
+                            sm:flex-row
+                            justify-end
+                            gap-3
+                            mt-8
+                            pt-5
+
+                            border-t
+                            border-white/10">
+
+
+                    <!-- CANCEL -->
+
+                    <button
+                        type="button"
+                        onclick="closeRegisterModal()"
+
+                        class="px-6
+                               py-3
+                               rounded-xl
+
+                               bg-white/10
+                               hover:bg-white/15
+
+                               border
+                               border-white/10
+
+                               text-gray-200
+                               font-semibold
+
+                               transition-all">
+
+                        Cancel
+
+                    </button>
+
+
+                    <!-- REGISTER -->
+
+                    <button
+                        type="submit"
+                        id="registerSubmitBtn"
+                        disabled
+
+                        class="primary-btn
+                               px-7
+                               py-3
+                               rounded-xl
+                               font-bold
+                               shadow-lg
+                               shadow-cyan-500/20
+                               hover:scale-[1.02]
+                               transition-all
+                               disabled:opacity-40
+                               disabled:cursor-not-allowed
+                               disabled:hover:scale-100">
+
+                        Create Account
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     REGISTRATION MODAL CSS
+========================================================= -->
+
+  
+<!-- =========================================================
+     LOGIN MODAL
+========================================================= -->
+
+<div id="loginModal"
+     class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+
+    <!-- BACKDROP -->
+    <div
+        class="absolute inset-0 bg-black/75 backdrop-blur-md"
+        onclick="closeLoginModal()">
+    </div>
+
+
+    <!-- MODAL -->
+
+    <div class="relative w-full max-w-md
+                rounded-3xl overflow-hidden
+
+                bg-gradient-to-br
+                from-slate-950
+                via-blue-950
+                to-purple-950
+
+                border border-cyan-400/30
+
+                shadow-2xl
+                shadow-cyan-500/20">
+
+
+        <!-- =================================================
+             COLORFUL GLOW EFFECTS
+        ================================================== -->
+
+        <div class="absolute -top-28 -left-28
+                    w-72 h-72
+                    bg-cyan-500/30
+                    rounded-full
+                    blur-3xl
+                    pointer-events-none">
+        </div>
+
+        <div class="absolute -bottom-32 -right-24
+                    w-80 h-80
+                    bg-purple-600/30
+                    rounded-full
+                    blur-3xl
+                    pointer-events-none">
+        </div>
+
+        <div class="absolute top-1/2 left-1/2
+                    w-56 h-56
+                    bg-blue-500/15
+                    rounded-full
+                    blur-3xl
+                    -translate-x-1/2
+                    -translate-y-1/2
+                    pointer-events-none">
+        </div>
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <div class="relative z-10 px-7 py-6
+
+                    bg-gradient-to-r
+                    from-cyan-500/10
+                    via-blue-500/10
+                    to-purple-500/10
+
+                    border-b border-white/10">
+
+            <div class="flex items-center justify-between">
+
+                <div>
+
+                    <div class="flex items-center gap-2 mb-1">
+
+                        <span class="w-2 h-2
+                                     rounded-full
+                                     bg-cyan-400
+                                     shadow-lg
+                                     shadow-cyan-400/50">
+                        </span>
+
+                        <p class="text-cyan-400
+                                  text-xs
+                                  font-bold
+                                  tracking-widest
+                                  uppercase">
+
+                            Stock Predict AI
+
+                        </p>
+
+                    </div>
+
+
+                    <h2 class="text-2xl
+                               font-extrabold
+                               text-white">
+
+                        Welcome Back
+
+                    </h2>
+
+
+                    <p class="text-gray-300
+                              text-sm
+                              mt-1">
+
+                        Login to access your AI stock dashboard.
+
+                    </p>
+
+                </div>
+
+
+                <!-- CLOSE -->
+
+                <button
+                    type="button"
+                    onclick="closeLoginModal()"
+
+                    class="flex-shrink-0
+                           w-10 h-10
+                           rounded-full
+
+                           bg-white/10
+                           hover:bg-red-500/20
+
+                           border border-white/10
+                           hover:border-red-400/30
+
+                           text-gray-300
+                           hover:text-red-400
+
+                           transition-all duration-300
+                           text-xl">
+
+                    &times;
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             FORM CONTENT
+        ================================================== -->
+
+        <div class="relative z-10 p-7">
+
+
+            <!-- MESSAGE -->
+
+            <div
+                id="loginMessage"
+                class="hidden mb-5
+                       rounded-xl
+                       px-4 py-3
+                       text-sm">
+            </div>
+
+
+            <!-- LOGIN FORM -->
+
+            <form id="loginForm">
+
+                {% csrf_token %}
+
+
+                <!-- USER ID -->
+
+                <div class="mb-5">
+
+                    <label class="block
+                                  text-sm
+                                  text-gray-200
+                                  font-medium
+                                  mb-2">
+
+                        User ID
+
+                    </label>
+
+                    <input
+                        type="text"
+                        name="userid"
+                        id="loginUserid"
+
+                        placeholder="Enter your User ID"
+
+                        class="w-full
+                               p-3.5
+                               rounded-xl
+
+                               bg-white/95
+                               text-gray-900
+
+                               border
+                               border-white/30
+
+                               placeholder-gray-500
+
+                               focus:bg-white
+                               focus:border-cyan-400
+
+                               focus:ring-2
+                               focus:ring-cyan-400/20
+
+                               outline-none
+
+                               transition-all duration-200"
+
+                        autocomplete="username"
+
+                        required>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <div class="mb-6">
+
+                    <label class="block
+                                  text-sm
+                                  text-gray-200
+                                  font-medium
+                                  mb-2">
+
+                        Password
+
+                    </label>
+
+                    <input
+                        type="password"
+                        name="pass"
+                        id="loginPassword"
+
+                        placeholder="Enter your password"
+
+                        class="w-full
+                               p-3.5
+                               rounded-xl
+
+                               bg-white/95
+                               text-gray-900
+
+                               border
+                               border-white/30
+
+                               placeholder-gray-500
+
+                               focus:bg-white
+                               focus:border-cyan-400
+
+                               focus:ring-2
+                               focus:ring-cyan-400/20
+
+                               outline-none
+
+                               transition-all duration-200"
+
+                        autocomplete="current-password"
+
+                        required>
+
+                </div>
+
+
+                <!-- BUTTON -->
+
+                <button
+                    type="submit"
+                    id="loginSubmitBtn"
+
+                    class="w-full
+                           primary-btn
+                           px-6
+                           py-3.5
+                           rounded-xl
+
+                           font-bold
+
+                           shadow-lg
+                           shadow-cyan-500/20
+
+                           hover:scale-[1.01]
+
+                           transition-all">
+
+                    Login
+
+                </button>
+
+
+                <!-- REGISTER LINK -->
+
+                <div class="text-center mt-5">
+
+                    <span class="text-sm text-gray-400">
+                        Don't have an account?
+                    </span>
+
+                    <button
+                        type="button"
+                        onclick="switchToRegister()"
+
+                        class="text-sm
+                               text-cyan-400
+                               hover:text-cyan-300
+                               font-semibold
+                               ml-1">
+
+                        Create Account
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     LOGIN MODAL JAVASCRIPT
+========================================================= -->
+
+<script>
+
+function openLoginModal() {
+
+    const modal = document.getElementById("loginModal");
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+
+    document.body.style.overflow = "hidden";
+
+}
+
+
+function closeLoginModal() {
+
+    const modal = document.getElementById("loginModal");
+
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+
+    document.body.style.overflow = "";
+
+}
+
+
+/* Open registration from login */
+
+function switchToRegister() {
+
+    closeLoginModal();
+
+    openRegisterModal();
+
+}
+
+
+/* Close with Escape */
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+
+        closeLoginModal();
+
+        if (typeof closeRegisterModal === "function") {
+            closeRegisterModal();
+        }
+
+    }
+
+});
+
+
+/* =========================================================
+   LOGIN AJAX
+========================================================= */
+
+document.getElementById("loginForm").addEventListener(
+    "submit",
+    function(event) {
+
+        event.preventDefault();
+
+        const form = this;
+
+        const submitButton =
+            document.getElementById("loginSubmitBtn");
+
+        const message =
+            document.getElementById("loginMessage");
+
+
+        /* Reset message */
+
+        message.className =
+            "hidden mb-5 rounded-xl px-4 py-3 text-sm";
+
+        message.innerHTML = "";
+
+
+        /* Disable button */
+
+        submitButton.disabled = true;
+
+        submitButton.innerHTML = "Signing In...";
+
+
+        /* CSRF */
+
+        const csrfToken =
+            form.querySelector(
+                "[name=csrfmiddlewaretoken]"
+            ).value;
+
+
+        /* Send request */
+
+        fetch("/login/", {
+
+            method: "POST",
+
+            headers: {
+
+                "X-CSRFToken": csrfToken,
+
+                "X-Requested-With": "XMLHttpRequest"
+
+            },
+
+            body: new FormData(form)
+
+        })
+
+        .then(async response => {
+
+            const contentType =
+                response.headers.get("content-type") || "";
+
+
+            if (!contentType.includes("application/json")) {
+
+                throw new Error(
+                    "Server returned an invalid response."
+                );
+
+            }
+
+
+            const data = await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message || "Login failed."
+                );
+
+            }
+
+
+            return data;
+
+        })
+
+
+        .then(data => {
+
+            if (data.success) {
+
+                message.className =
+                    "mb-5 rounded-xl px-4 py-3 text-sm " +
+                    "bg-green-500/10 " +
+                    "border border-green-500/20 " +
+                    "text-green-400";
+
+                message.innerHTML =
+                    "✓ " + data.message;
+
+
+                /*
+                 * Redirect according to user type.
+                 */
+
+                setTimeout(function() {
+
+                    if (data.redirect_url) {
+
+                        window.location.href =
+                            data.redirect_url;
+
+                    }
+
+                }, 800);
+
+
+            } else {
+
+                message.className =
+                    "mb-5 rounded-xl px-4 py-3 text-sm " +
+                    "bg-red-500/10 " +
+                    "border border-red-500/20 " +
+                    "text-red-400";
+
+                message.innerHTML =
+                    "✕ " + data.message;
+
+            }
+
+        })
+
+
+        .catch(error => {
+
+            console.error("Login error:", error);
+
+            message.className =
+                "mb-5 rounded-xl px-4 py-3 text-sm " +
+                "bg-red-500/10 " +
+                "border border-red-500/20 " +
+                "text-red-400";
+
+            message.innerHTML =
+                "✕ " +
+                (error.message ||
+                 "Something went wrong. Please try again.");
+
+        })
+
+
+        .finally(() => {
+
+            submitButton.disabled = false;
+
+            submitButton.innerHTML = "Login";
+
+        });
+
+    }
+);
+
+</script>
+ 
+
+
+ 
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+  /* =========================================================
+     SCROLL REVEAL EFFECT
+  ========================================================= */
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+
+      entries.forEach((entry) => {
+
+        if (entry.isIntersecting) {
+
+          entry.target.classList.add('show');
+
+        }
+
+      });
+
+    },
+    {
+      threshold: 0.12
+    }
+  );
+
+
+  document
+    .querySelectorAll('.reveal')
+    .forEach((element) => {
+
+      observer.observe(element);
+
+    });
+
+
+  /* =========================================================
+     NAVBAR SCROLL EFFECT
+  ========================================================= */
+
+  window.addEventListener('scroll', () => {
+
+    const navbar =
+      document.getElementById('navbar');
+
+    if (window.scrollY > 50) {
+
+      navbar.style.boxShadow =
+        '0 10px 40px rgba(0,0,0,.35)';
+
+    } else {
+
+      navbar.style.boxShadow = 'none';
+
+    }
+
+  });
+
+
+  /* =========================================================
+     DEMO PREDICTION
+  ========================================================= */
+
+  function generatePrediction() {
+
+    const company =
+      document.getElementById('company').value;
+
+    const period =
+      document.getElementById('period').value;
+
+
+    const predictionElement =
+      document.getElementById('predictionValue');
+
+
+    /*
+     * Demo value.
+     *
+     * Replace this section with your
+     * Streamlit/backend API connection.
+     */
+
+    const demoPrices = {
+
+      'RELIANCE.NS': '₹2,485.60',
+
+      'TCS.NS': '₹3,912.40',
+
+      'INFY.NS': '₹1,842.30',
+
+      'HDFCBANK.NS': '₹1,765.80',
+
+      'ICICIBANK.NS': '₹1,432.50',
+
+      'SBIN.NS': '₹812.40'
+
+    };
+
+
+    predictionElement.innerText =
+      demoPrices[company] || '₹2,485.60';
+
+
+    /*
+     * Small visual feedback
+     */
+
+    predictionElement.style.transform =
+      'scale(1.08)';
+
+    predictionElement.style.color =
+      '#60a5fa';
+
+
+    setTimeout(() => {
+
+      predictionElement.style.transform =
+        'scale(1)';
+
+    }, 300);
+
+  }
+
+
+  /* =========================================================
+     ACTIVE NAVIGATION
+  ========================================================= */
+
+  document
+    .querySelectorAll('nav a')
+    .forEach((link) => {
+
+      link.addEventListener('click', () => {
+
+        document
+          .querySelectorAll('nav a')
+          .forEach((item) => {
+
+            item.classList.remove('text-white');
+
+          });
+
+        link.classList.add('text-white');
+
+      });
+
+    });
+
+</script>
+
+
+
+
+
+<script>
+/* =========================================================
+   HERO IMAGE SLIDER
+========================================================= */
+(() => {
+  const slides = document.querySelectorAll('#heroImageSlider .hero-slide');
+  const dots = document.querySelectorAll('#heroImageSlider .hero-dot');
+  const prev = document.querySelector('#heroImageSlider .hero-slider-prev');
+  const next = document.querySelector('#heroImageSlider .hero-slider-next');
+
+  if (!slides.length) return;
+
+  let current = 0;
+  let timer;
+
+  function showSlide(index) {
+    current = (index + slides.length) % slides.length;
+
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === current);
+    });
+
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === current);
+    });
+  }
+
+  function restartAutoPlay() {
+    clearInterval(timer);
+    timer = setInterval(() => showSlide(current + 1), 4000);
+  }
+
+  next.addEventListener('click', () => {
+    showSlide(current + 1);
+    restartAutoPlay();
+  });
+
+  prev.addEventListener('click', () => {
+    showSlide(current - 1);
+    restartAutoPlay();
+  });
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      showSlide(Number(dot.dataset.slide));
+      restartAutoPlay();
+    });
+  });
+
+  showSlide(0);
+  restartAutoPlay();
+})();
+</script>
+ 
+<script>
+
+/* =========================================================
+   REGISTRATION MODAL
+========================================================= */
+
+function openRegisterModal() {
+
+    const modal = document.getElementById("registerModal");
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+
+    document.body.style.overflow = "hidden";
+
+}
+
+
+function closeRegisterModal() {
+
+    const modal = document.getElementById("registerModal");
+
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+
+    document.body.style.overflow = "";
+
+}
+
+
+/* Close with ESC key */
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+
+        closeRegisterModal();
+
+    }
+
+});
+
+
+/* =========================================================
+   TERMS CHECKBOX: ENABLE REGISTER ONLY WHEN ACCEPTED
+========================================================= */
+const termsCheckbox = document.getElementById("termsCheckbox");
+const registerSubmitButton = document.getElementById("registerSubmitBtn");
+const termsError = document.getElementById("termsError");
+
+function updateRegisterButtonState() {
+    registerSubmitButton.disabled = !termsCheckbox.checked;
+    if (termsCheckbox.checked) {
+        termsError.classList.add("hidden");
+    }
+}
+
+termsCheckbox.addEventListener("change", updateRegisterButtonState);
+updateRegisterButtonState();
+
+/* =========================================================
+   REGISTRATION FORM SUBMIT
+========================================================= */
+
+document
+    .getElementById("registerForm")
+    .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        if (!termsCheckbox.checked) {
+            termsError.classList.remove("hidden");
+            registerSubmitButton.disabled = true;
+            termsCheckbox.focus();
+            return;
+        }
+
+        const form = this;
+
+        const submitButton =
+            document.getElementById("registerSubmitBtn");
+
+        const message =
+            document.getElementById("registerMessage");
+
+
+        /* Clear old message */
+
+        message.className =
+            "hidden mb-6 rounded-xl px-4 py-3 text-sm";
+
+        message.innerHTML = "";
+
+
+        /* Disable button */
+
+        submitButton.disabled = true;
+
+        submitButton.innerHTML =
+            "Creating Account...";
+
+
+        /* Get CSRF token */
+
+        const csrfToken =
+            document.querySelector(
+                '[name=csrfmiddlewaretoken]'
+            ).value;
+
+
+        /* Send data to Django */
+
+        fetch("/registeruser/", {
+
+            method: "POST",
+
+            headers: {
+
+                "X-CSRFToken": csrfToken,
+
+                "X-Requested-With":
+                    "XMLHttpRequest"
+
+            },
+
+            body: new FormData(form)
+
+        })
+
+        .then(response => {
+
+            return response.json();
+
+        })
+
+        .then(data => {
+
+            if (data.success) {
+
+                /* SUCCESS */
+
+                message.className =
+                    "mb-6 rounded-xl px-4 py-3 text-sm " +
+                    "bg-green-500/10 border border-green-500/20 " +
+                    "text-green-400";
+
+                message.innerHTML =
+                    "✓ " + data.message;
+
+
+                /* Clear form and require Terms acceptance again */
+
+                form.reset();
+                updateRegisterButtonState();
+
+
+                /*
+                 * Close popup after 2 seconds
+                 */
+
+                setTimeout(() => {
+
+                    closeRegisterModal();
+
+                    message.className =
+                        "hidden mb-6 rounded-xl px-4 py-3 text-sm";
+
+                }, 2000);
+
+            }
+
+            else {
+
+                /* ERROR */
+
+                message.className =
+                    "mb-6 rounded-xl px-4 py-3 text-sm " +
+                    "bg-red-500/10 border border-red-500/20 " +
+                    "text-red-400";
+
+                message.innerHTML =
+                    "✕ " + data.message;
+
+            }
+
+        })
+
+        .catch(error => {
+
+            console.error(
+                "Registration error:",
+                error
+            );
+
+
+            message.className =
+                "mb-6 rounded-xl px-4 py-3 text-sm " +
+                "bg-red-500/10 border border-red-500/20 " +
+                "text-red-400";
+
+            message.innerHTML =
+                "✕ Something went wrong. Please try again.";
+
+        })
+
+        .finally(() => {
+
+            submitButton.disabled = false;
+
+            submitButton.innerHTML =
+                "Create Account";
+
+        });
+
+    });
+
+
+</script>
+ 
+
+
+<!-- TERMS AND CONDITIONS MODAL -->
+<div id="termsModal"
+     class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 p-4"
+     role="dialog" aria-modal="true" aria-labelledby="termsModalTitle"
+     onclick="if (event.target === this) closeTermsAndConditions();">
+    <div class="w-full max-w-2xl max-h-[85vh] overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-2xl">
+        <div class="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-4">
+            <h2 id="termsModalTitle" class="text-xl font-bold text-white">Terms and Conditions</h2>
+            <button type="button" onclick="closeTermsAndConditions()"
+                    class="rounded-lg px-3 py-2 text-gray-300 hover:bg-white/10 hover:text-white"
+                    aria-label="Close Terms and Conditions">✕</button>
+        </div>
+        <div class="max-h-[65vh] space-y-5 overflow-y-auto px-6 py-5 text-sm leading-6 text-gray-300">
+            <p class="text-gray-400">Please read these terms before creating an account or using the AI-Based Intelligent Stock Price Prediction and Investment Analysis System.</p>
+
+            <section>
+                <h3 class="mb-1 font-semibold text-cyan-300">1. Purpose of the System</h3>
+                <p>This project provides educational stock-price forecasts and investment-analysis information using historical market data, machine-learning predictions, and financial-news sentiment analysis. It is intended to support learning and research, not to make decisions on your behalf.</p>
+            </section>
+            <section>
+                <h3 class="mb-1 font-semibold text-cyan-300">2. Predictions Are Estimates</h3>
+                <p>Predicted prices, trends, sentiment labels, scores, and Purchase, Hold, or Sell signals are estimates generated by models and predefined project logic. They may be inaccurate, incomplete, delayed, or different from actual market outcomes. Past market data does not guarantee future results.</p>
+            </section>
+            <section>
+                <h3 class="mb-1 font-semibold text-cyan-300">3. No Financial Advice</h3>
+                <p>Nothing on this website is financial, investment, legal, or tax advice, or a recommendation to buy or sell a security. You are responsible for your own investment decisions. Consider your financial circumstances and consult a qualified financial adviser where appropriate.</p>
+            </section>
+            <section>
+                <h3 class="mb-1 font-semibold text-cyan-300">4. Market Data and News</h3>
+                <p>Market prices and news may be obtained from third-party sources and may be delayed, unavailable, incomplete, or subject to their own terms. News sentiment is an automated analysis and may misunderstand context, sarcasm, company references, or breaking events. We do not guarantee the accuracy or availability of third-party information.</p>
+            </section>
+            <section>
+                <h3 class="mb-1 font-semibold text-cyan-300">5. User Account and Security</h3>
+                <p>Provide accurate registration information and keep your login credentials confidential. You are responsible for activity performed through your account. Notify the site administrator if you believe your account has been accessed without permission.</p>
+            </section>
+            <section>
+                <h3 class="mb-1 font-semibold text-cyan-300">6. Acceptable Use</h3>
+                <p>Do not misuse the system, attempt unauthorized access, interfere with its operation, or use it for unlawful purposes. Access may be restricted if the system is misused.</p>
+            </section>
+            <section>
+                <h3 class="mb-1 font-semibold text-cyan-300">7. Availability and Limitation</h3>
+                <p>The system is provided for project and educational use on an “as available” basis. To the extent permitted by applicable law, the project team is not responsible for losses arising from reliance on predictions, data, sentiment analysis, service interruptions, or errors.</p>
+            </section>
+            <section>
+                <h3 class="mb-1 font-semibold text-cyan-300">8. Changes to These Terms</h3>
+                <p>These terms may be updated when the project or its features change. The latest version displayed on this page applies to use of the system.</p>
+            </section>
+            <section>
+                <h3 class="mb-1 font-semibold text-cyan-300">9. Acceptance</h3>
+                <p>By checking the acceptance box during registration, you confirm that you have read and agree to these terms and understand that the system's predictions are not guaranteed and are not financial advice.</p>
+            </section>
+            <p class="border-t border-white/10 pt-4 text-xs text-gray-500">These are general project-use terms and should be reviewed for your institution and deployment before production use.</p>
+        </div>
+        <div class="flex justify-end border-t border-white/10 px-6 py-4">
+            <button type="button" onclick="closeTermsAndConditions()"
+                    class="rounded-xl bg-cyan-500 px-5 py-2 font-semibold text-slate-950 hover:bg-cyan-400">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openTermsAndConditions() {
+    const modal = document.getElementById("termsModal");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    document.body.classList.add("overflow-hidden");
+}
+
+function closeTermsAndConditions() {
+    const modal = document.getElementById("termsModal");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    document.body.classList.remove("overflow-hidden");
+}
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeTermsAndConditions();
+});
+</script>
+
+</body>
+
+</html>
+ 

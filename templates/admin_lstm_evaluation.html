@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>LSTM Model Evaluation</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet"   href="../static/css/admin_css.css">
+<link rel="stylesheet"   href="../static/css/table_css.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        body {
+
+            font-family: Inter, sans-serif;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #eff6ff,
+                    #f8fafc 50%,
+                    #f5f3ff
+                );
+        }
+
+
+        .glass {
+
+            background:
+                rgba(255,255,255,.84);
+
+            backdrop-filter:
+                blur(14px);
+
+            border:
+                1px solid
+                rgba(255,255,255,.9);
+
+            box-shadow:
+                0 15px 40px
+                rgba(15,23,42,.07);
+        }
+
+
+        .metric {
+
+            transition:
+                transform .2s ease,
+                box-shadow .2s ease;
+        }
+
+
+        .metric:hover {
+
+            transform:
+                translateY(-3px);
+
+            box-shadow:
+                0 18px 45px
+                rgba(15,23,42,.10);
+        }
+
+
+        .chart-box {
+
+            position: relative;
+
+            height: 380px;
+        }
+
+    </style>
+<link rel="stylesheet"   href="../static/css/admin_css.css">
+<link rel="stylesheet"   href="../static/css/table_css.css">
+</head>
+
+
+<body class="min-h-screen text-slate-800  admin-page-bg ">
+{% include "admin_top.html" %}
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="admin-main-content
+                 ml-64
+                 min-h-screen
+                 p-6 md:p-10">
+
+
+        <!-- PAGE HEADER -->
+
+        <div class="mb-7">
+
+            <p class="text-cyan-300
+                      text-sm
+                      font-semibold
+                      uppercase
+                      tracking-widest">
+
+                Administration
+
+            </p>
+
+            <h1 class="text-3xl
+                       md:text-4xl
+                       font-extrabold
+                       text-white
+                       mt-1">
+
+                Dashboard
+
+            </h1>
+
+            <p class="text-blue-100/60
+                      mt-2">
+
+                Manage your AI stock prediction platform.
+
+            </p>
+
+        </div>
+
+
+        <!-- =================================================
+             BODY CARD
+        ================================================== -->
+
+        <div class="admin-content-card
+                    rounded-3xl
+                    p-6 md:p-8">
+
+
+            <!-- Your page content goes here -->
+
+<div class="max-w-7xl mx-auto px-5 py-8">
+
+
+    <!-- HEADER -->
+
+    <div
+        class="flex flex-col
+               lg:flex-row
+               lg:items-center
+               lg:justify-between
+               gap-5 mb-8"
+    >
+
+        <div>
+
+            <div
+                class="flex items-center
+                       gap-3 mb-3"
+            >
+
+                <span
+                    class="px-3 py-1
+                           rounded-full
+                           bg-blue-100
+                           text-blue-700
+                           text-xs
+                           font-bold"
+                >
+                    ADMIN • AI MODEL
+                </span>
+
+
+                <span
+                    id="modelStatusBadge"
+                    class="px-3 py-1
+                           rounded-full
+                           bg-slate-100
+                           text-slate-600
+                           text-xs
+                           font-semibold"
+                >
+                    Loading
+                </span>
+
+            </div>
+
+
+            <h1
+                class="text-3xl
+                       md:text-4xl
+                       font-extrabold"
+            >
+                LSTM Model Evaluation
+            </h1>
+
+
+            <p
+                class="text-blue-100
+                       mt-2"
+            >
+                Monitor the performance of trained stock prediction models.
+            </p>
+
+        </div>
+
+
+        <!-- COMPANY SELECT -->
+
+        <div
+            class="glass
+                   rounded-2xl
+                   p-4"
+        >
+
+            <label
+                class="block
+                       text-xs
+                       font-bold
+                       text-slate-500
+                       uppercase
+                       mb-2"
+            >
+                Select Company
+            </label>
+
+
+            <select
+                id="companySelect"
+                class="w-full
+                       min-w-[260px]
+                       px-4 py-3
+                       rounded-xl
+                       border
+                       border-slate-200
+                       bg-white
+                       font-semibold
+                       outline-none
+                       focus:ring-2
+                       focus:ring-blue-500"
+            >
+
+                {% for symbol, name in companies.items %}
+
+                    <option
+                        value="{{ symbol }}"
+                    >
+                        {{ name }} ({{ symbol }})
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <!-- ERROR -->
+
+    <div
+        id="errorBox"
+        class="hidden
+               mb-6
+               p-4
+               rounded-xl
+               bg-red-50
+               border
+               border-red-200
+               text-red-700"
+    ></div>
+
+
+    <!-- METRICS -->
+
+    <div
+        class="grid
+               grid-cols-1
+               sm:grid-cols-2
+               lg:grid-cols-4
+               gap-5
+               mb-6"
+    >
+
+
+        <div
+            class="glass
+                   metric
+                   rounded-2xl
+                   p-5"
+        >
+
+            <p
+                class="text-sm
+                       text-slate-500"
+            >
+                Model
+            </p>
+
+            <p
+                id="modelName"
+                class="text-2xl
+                       font-extrabold
+                       mt-2"
+            >
+                LSTM
+            </p>
+
+            <p
+                class="text-xs
+                       text-slate-400
+                       mt-1"
+            >
+                Deep learning
+            </p>
+
+        </div>
+
+
+        <div
+            class="glass
+                   metric
+                   rounded-2xl
+                   p-5"
+        >
+
+            <p
+                class="text-sm
+                       text-slate-500"
+            >
+                MAE
+            </p>
+
+            <p
+                id="mae"
+                class="text-2xl
+                       font-extrabold
+                       mt-2"
+            >
+                —
+            </p>
+
+            <p
+                class="text-xs
+                       text-slate-400
+                       mt-1"
+            >
+                Mean Absolute Error
+            </p>
+
+        </div>
+
+
+        <div
+            class="glass
+                   metric
+                   rounded-2xl
+                   p-5"
+        >
+
+            <p
+                class="text-sm
+                       text-slate-500"
+            >
+                RMSE
+            </p>
+
+            <p
+                id="rmse"
+                class="text-2xl
+                       font-extrabold
+                       mt-2"
+            >
+                —
+            </p>
+
+            <p
+                class="text-xs
+                       text-slate-400
+                       mt-1"
+            >
+                Root Mean Squared Error
+            </p>
+
+        </div>
+
+
+        <div
+            class="glass
+                   metric
+                   rounded-2xl
+                   p-5"
+        >
+
+            <p
+                class="text-sm
+                       text-slate-500"
+            >
+                Evaluation Accuracy
+            </p>
+
+            <p
+                id="accuracy"
+                class="text-2xl
+                       font-extrabold
+                       mt-2"
+            >
+                —
+            </p>
+
+            <p
+                class="text-xs
+                       text-slate-400
+                       mt-1"
+            >
+                Display metric
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- MODEL DETAILS -->
+
+    <div
+        class="glass
+               rounded-2xl
+               p-6
+               mb-6"
+    >
+
+        <div
+            class="flex
+                   flex-col
+                   md:flex-row
+                   md:items-center
+                   md:justify-between
+                   gap-4"
+        >
+
+            <div>
+
+                <h2
+                    class="text-xl
+                           font-bold"
+                >
+                    Model Details
+                </h2>
+
+
+                <p
+                    id="companyName"
+                    class="text-sm
+                           text-slate-500
+                           mt-1"
+                >
+                    —
+                </p>
+
+            </div>
+
+
+            <div
+                class="text-sm
+                       text-slate-500"
+            >
+
+                Last training:
+
+                <span
+                    id="lastTraining"
+                    class="font-semibold
+                           text-slate-800"
+                >
+                    —
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div
+            class="grid
+                   grid-cols-2
+                   md:grid-cols-4
+                   gap-4
+                   mt-5"
+        >
+
+            <div
+                class="p-4
+                       rounded-xl
+                       bg-slate-50"
+            >
+
+                <p
+                    class="text-xs
+                           text-slate-400"
+                >
+                    Dataset Records
+                </p>
+
+                <p
+                    id="dataPoints"
+                    class="font-bold
+                           text-lg
+                           mt-1"
+                >
+                    —
+                </p>
+
+            </div>
+
+
+            <div
+                class="p-4
+                       rounded-xl
+                       bg-slate-50"
+            >
+
+                <p
+                    class="text-xs
+                           text-slate-400"
+                >
+                    Evaluation Points
+                </p>
+
+                <p
+                    id="evaluationPoints"
+                    class="font-bold
+                           text-lg
+                           mt-1"
+                >
+                    —
+                </p>
+
+            </div>
+
+
+            <div
+                class="p-4
+                       rounded-xl
+                       bg-slate-50"
+            >
+
+                <p
+                    class="text-xs
+                           text-slate-400"
+                >
+                    Sequence Length
+                </p>
+
+                <p
+                    id="sequenceLength"
+                    class="font-bold
+                           text-lg
+                           mt-1"
+                >
+                    —
+                </p>
+
+            </div>
+
+
+            <div
+                class="p-4
+                       rounded-xl
+                       bg-slate-50"
+            >
+
+                <p
+                    class="text-xs
+                           text-slate-400"
+                >
+                    Status
+                </p>
+
+                <p
+                    id="statusText"
+                    class="font-bold
+                           text-lg
+                           mt-1"
+                >
+                    —
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTUAL VS PREDICTED -->
+
+    <div
+        class="glass
+               rounded-2xl
+               p-6
+               mb-6"
+    >
+
+        <div class="mb-5">
+
+            <h2
+                class="text-xl
+                       font-bold"
+            >
+                Actual vs Predicted Price
+            </h2>
+
+            <p
+                class="text-sm
+                       text-slate-500
+                       mt-1"
+            >
+                Historical evaluation of the saved LSTM model.
+            </p>
+
+        </div>
+
+
+        <div class="chart-box">
+
+            <canvas
+                id="predictionChart"
+            ></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- ERROR GRAPH -->
+
+    <div
+        class="glass
+               rounded-2xl
+               p-6
+               mb-6"
+    >
+
+        <div class="mb-5">
+
+            <h2
+                class="text-xl
+                       font-bold"
+            >
+                Prediction Error
+            </h2>
+
+            <p
+                class="text-sm
+                       text-slate-500
+                       mt-1"
+            >
+                Actual price minus predicted price.
+            </p>
+
+        </div>
+
+
+        <div class="chart-box">
+
+            <canvas
+                id="errorChart"
+            ></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- ALL MODELS -->
+
+    <div
+        class="glass
+               rounded-2xl
+               p-6"
+    >
+
+        <div class="mb-5">
+
+            <h2
+                class="text-xl
+                       font-bold"
+            >
+                All LSTM Models
+            </h2>
+
+            <p
+                class="text-sm
+                       text-slate-500
+                       mt-1"
+            >
+                Training status and saved model metrics.
+            </p>
+
+        </div>
+
+
+        <div
+            class="overflow-x-auto"
+        >
+
+            <table
+                class="w-full
+                       text-sm"
+            >
+
+                <thead>
+
+                    <tr
+                        class="border-b
+                               border-slate-200
+                               text-left
+                               text-slate-500"
+                    >
+
+                        <th class="py-3 pr-5">
+                            Company
+                        </th>
+
+                        <th class="py-3 pr-5">
+                            Status
+                        </th>
+
+                        <th class="py-3 pr-5">
+                            Records
+                        </th>
+
+                        <th class="py-3 pr-5">
+                            MAE
+                        </th>
+
+                        <th class="py-3 pr-5">
+                            RMSE
+                        </th>
+
+                        <th class="py-3">
+                            Last Training
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody
+                    id="modelTable"
+                ></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let predictionChart = null;
+
+let errorChart = null;
+
+
+function showError(message) {
+
+    const box =
+        document.getElementById(
+            "errorBox"
+        );
+
+    box.textContent =
+        message;
+
+    box.classList.remove(
+        "hidden"
+    );
+}
+
+
+function clearError() {
+
+    document
+        .getElementById(
+            "errorBox"
+        )
+        .classList.add(
+            "hidden"
+        );
+}
+
+
+function destroyCharts() {
+
+    if (predictionChart) {
+
+        predictionChart.destroy();
+
+        predictionChart = null;
+    }
+
+
+    if (errorChart) {
+
+        errorChart.destroy();
+
+        errorChart = null;
+    }
+}
+
+
+function createPredictionChart(data) {
+
+    const ctx =
+        document
+            .getElementById(
+                "predictionChart"
+            )
+            .getContext(
+                "2d"
+            );
+
+
+    predictionChart =
+        new Chart(
+            ctx,
+            {
+
+                type:
+                    "line",
+
+                data: {
+
+                    labels:
+                        data.chart.labels,
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Actual Price",
+
+                            data:
+                                data.chart.actual,
+
+                            borderWidth:
+                                2,
+
+                            pointRadius:
+                                0,
+
+                            tension:
+                                0.25
+
+                        },
+
+
+                        {
+
+                            label:
+                                "Predicted Price",
+
+                            data:
+                                data.chart.predicted,
+
+                            borderWidth:
+                                2,
+
+                            pointRadius:
+                                0,
+
+                            tension:
+                                0.25
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive:
+                        true,
+
+                    maintainAspectRatio:
+                        false,
+
+                    interaction: {
+
+                        mode:
+                            "index",
+
+                        intersect:
+                            false
+
+                    },
+
+                    plugins: {
+
+                        legend: {
+
+                            display:
+                                true
+
+                        }
+
+                    },
+
+                    scales: {
+
+                        x: {
+
+                            ticks: {
+
+                                maxTicksLimit:
+                                    12
+
+                            }
+
+                        },
+
+                        y: {
+
+                            beginAtZero:
+                                false
+
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+}
+
+
+function createErrorChart(data) {
+
+    const ctx =
+        document
+            .getElementById(
+                "errorChart"
+            )
+            .getContext(
+                "2d"
+            );
+
+
+    errorChart =
+        new Chart(
+            ctx,
+            {
+
+                type:
+                    "line",
+
+                data: {
+
+                    labels:
+                        data.chart.labels,
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Prediction Error",
+
+                            data:
+                                data.chart.error,
+
+                            borderWidth:
+                                2,
+
+                            pointRadius:
+                                0,
+
+                            tension:
+                                0.2,
+
+                            fill:
+                                true
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive:
+                        true,
+
+                    maintainAspectRatio:
+                        false,
+
+                    scales: {
+
+                        x: {
+
+                            ticks: {
+
+                                maxTicksLimit:
+                                    12
+
+                            }
+
+                        },
+
+                        y: {
+
+                            beginAtZero:
+                                false
+
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+}
+
+
+function updateMetrics(data) {
+
+    document.getElementById(
+        "modelName"
+    ).textContent =
+        data.model;
+
+
+    document.getElementById(
+        "mae"
+    ).textContent =
+        data.mae;
+
+
+    document.getElementById(
+        "rmse"
+    ).textContent =
+        data.rmse;
+
+
+    document.getElementById(
+        "accuracy"
+    ).textContent =
+        data.display_accuracy
+        + "%";
+
+
+    document.getElementById(
+        "companyName"
+    ).textContent =
+        data.company_name
+        + " ("
+        + data.symbol
+        + ")";
+
+
+    document.getElementById(
+        "lastTraining"
+    ).textContent =
+        data.last_training;
+
+
+    document.getElementById(
+        "dataPoints"
+    ).textContent =
+        data.data_points;
+
+
+    document.getElementById(
+        "evaluationPoints"
+    ).textContent =
+        data.evaluation_points;
+
+
+    document.getElementById(
+        "sequenceLength"
+    ).textContent =
+        data.sequence_length;
+
+
+    document.getElementById(
+        "statusText"
+    ).textContent =
+        data.model_status;
+
+
+    document.getElementById(
+        "modelStatusBadge"
+    ).textContent =
+        data.model_status;
+}
+
+
+async function loadEvaluation() {
+
+    clearError();
+
+    destroyCharts();
+
+
+    const symbol =
+        document.getElementById(
+            "companySelect"
+        ).value;
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/admin/lstm-data/?company="
+                +
+                encodeURIComponent(
+                    symbol
+                )
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            !response.ok
+            ||
+            !data.success
+        ) {
+
+            throw new Error(
+                data.message
+                ||
+                "Unable to load evaluation."
+            );
+
+        }
+
+
+        updateMetrics(
+            data
+        );
+
+
+        createPredictionChart(
+            data
+        );
+
+
+        createErrorChart(
+            data
+        );
+
+
+    }
+    catch(error) {
+
+        showError(
+            error.message
+        );
+
+    }
+
+}
+
+
+async function loadModelStatus() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/admin/lstm-status/"
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!data.success) {
+
+            return;
+        }
+
+
+        const tbody =
+            document.getElementById(
+                "modelTable"
+            );
+
+
+        tbody.innerHTML =
+            "";
+
+
+        data.models.forEach(
+            function(model) {
+
+                const row =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                row.className =
+                    "border-b border-slate-100";
+
+
+                const statusClass =
+                    model.status === "Trained"
+                    ? "text-emerald-600"
+                    : "text-slate-400";
+
+
+                row.innerHTML = `
+
+                    <td class="py-3 pr-5">
+
+                        <div class="font-semibold">
+                            ${model.company}
+                        </div>
+
+                        <div class="text-xs text-slate-400">
+                            ${model.symbol}
+                        </div>
+
+                    </td>
+
+                    <td
+                        class="py-3 pr-5
+                               font-semibold
+                               ${statusClass}"
+                    >
+                        ${model.status}
+                    </td>
+
+                    <td class="py-3 pr-5">
+                        ${model.data_points}
+                    </td>
+
+                    <td class="py-3 pr-5">
+                        ${model.mae}
+                    </td>
+
+                    <td class="py-3 pr-5">
+                        ${model.rmse}
+                    </td>
+
+                    <td class="py-3">
+                        ${model.last_training}
+                    </td>
+
+                `;
+
+
+                tbody.appendChild(
+                    row
+                );
+
+            }
+        );
+
+    }
+    catch(error) {
+
+        console.error(
+            error
+        );
+
+    }
+
+}
+
+
+document
+    .getElementById(
+        "companySelect"
+    )
+    .addEventListener(
+        "change",
+        loadEvaluation
+    );
+
+
+loadEvaluation();
+
+loadModelStatus();
+
+</script>
+
+
+</body>
+
+</html>

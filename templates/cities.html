@@ -1,0 +1,49 @@
+<html>
+    <head>
+        <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet"> 
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="../static/css/style.css" rel="stylesheet">
+    </head>
+    <body>
+        <select 
+                                name="cities"
+                                id="registerCity"
+
+                                class="w-full
+                                       p-3.5
+                                       rounded-xl
+
+                                       bg-white/95
+                                       text-gray-900
+
+                                       border
+                                       border-white/30
+
+                                       focus:bg-white
+                                       focus:border-cyan-400
+
+                                       focus:ring-2
+                                       focus:ring-cyan-400/20
+
+                                       outline-none
+
+                                       transition-all duration-200"
+
+                                required>
+
+                               
+    {% for rec in list %}
+    {% for val in rec %}
+    <option value={{val}}> {{val}}</option>
+    {% endfor %}
+{% endfor %}
+</select></body></html>

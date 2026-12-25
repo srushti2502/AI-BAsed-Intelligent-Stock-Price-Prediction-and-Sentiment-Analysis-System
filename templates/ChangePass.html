@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Campaign Registration</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+
+<link rel="stylesheet" href="../static/css/bootstrap.css">
+<link rel="stylesheet" href="../static/css/style.css">
+<link rel="stylesheet" href="../static/css/fontawesome-all.css">
+
+<script>
+function validateDates() {
+    var startDate = document.getElementById("start_date").value;
+    var endDate = document.getElementById("end_date").value;
+    var today = new Date().toISOString().split("T")[0];
+    alert("in validate");
+    if (startDate < today) {
+        alert("Start date cannot be a past date.");
+        return false;
+    }
+    if (endDate < startDate) {
+        alert("End date cannot be before start date.");
+        return false;
+    }
+    return true;
+}
+
+function createRequestObject() {
+    var tmpXmlHttpObject;
+    if (window.XMLHttpRequest) {
+        tmpXmlHttpObject = new XMLHttpRequest();
+    } else if (window.ActiveXObject) {
+        tmpXmlHttpObject = new ActiveXObject("Microsoft.XMLHTTP");
+    }
+    return tmpXmlHttpObject;
+}
+
+var http = createRequestObject();
+
+function makeGetRequest(st) {
+    http.open('get', '/Cities?state=' + st);
+    http.onreadystatechange = processResponse;
+    http.send(null);
+}
+
+function processResponse() {
+    if(http.readyState == 4){
+        var response = http.responseText;
+        document.getElementById('cities').innerHTML = response;
+    }
+}
+</script>
+</head>
+
+<body>
+    {% if request.session.user.utype == "user" %}
+    {% include "user_top.html" %}
+{% elif request.session.user.utype == "admin" %}
+    {% include "admin_top.html" %} 
+{% else %}
+    {% include "admin_top.html" %}
+{% endif %} 
+    <div class="col-lg-12 welcome_right mt-5 py-5 px-4">
+        <h3 class="heading text-center">Change Password</h3>
+        <form name="frm1" method="POST" action="/changePass/" class="container mt-4" onsubmit="return validateDates()">
+            {% csrf_token %}
+            
+            <div class="row">
+                <!-- Left Column -->
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        <label class="form-label">Userid</label>
+                        <input type="text" name="userid" value="{{request.session.userid}}" class="form-control" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="oldpass"  class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <input type="password" name="pass"  class="form-control" required>
+                    </div>
+                    
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1675 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Financial News Analysis</title>
+
+
+    <!-- Tailwind -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+
+    <!-- Chart.js -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    <style>
+
+        body {
+            background:
+                linear-gradient(
+                    135deg,
+                    #f8fafc,
+                    #eef2ff
+                );
+        }
+
+
+        .glass {
+
+            background:
+                rgba(
+                    255,
+                    255,
+                    255,
+                    0.85
+                );
+
+            backdrop-filter:
+                blur(12px);
+
+            border:
+                1px solid
+                rgba(
+                    255,
+                    255,
+                    255,
+                    0.7
+                );
+
+            box-shadow:
+                0 10px 30px
+                rgba(
+                    15,
+                    23,
+                    42,
+                    0.08
+                );
+        }
+
+
+        .positive {
+
+            background:
+                #dcfce7;
+
+            color:
+                #166534;
+        }
+
+
+        .negative {
+
+            background:
+                #fee2e2;
+
+            color:
+                #991b1b;
+        }
+
+
+        .neutral {
+
+            background:
+                #fef3c7;
+
+            color:
+                #92400e;
+        }
+
+
+        .news-card {
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+
+        .news-card:hover {
+
+            transform:
+                translateY(-2px);
+
+            box-shadow:
+                0 10px 25px
+                rgba(
+                    15,
+                    23,
+                    42,
+                    0.10
+                );
+        }
+
+    </style>
+
+</head>
+
+
+<body class="min-h-screen">
+
+
+    <!-- =================================================
+         HEADER
+         ================================================= -->
+
+    <header class="bg-slate-900 text-white">
+
+        <div class="
+            max-w-7xl
+            mx-auto
+            px-6
+            py-6
+        ">
+
+            <div class="
+                flex
+                flex-col
+                md:flex-row
+                md:items-center
+                md:justify-between
+                gap-4
+            ">
+
+                <div>
+
+                    <h1 class="
+                        text-3xl
+                        font-bold
+                    ">
+
+                        Financial News Analysis
+
+                    </h1>
+
+
+                    <p class="
+                        text-slate-300
+                        mt-2
+                    ">
+
+                        Analyze the latest 8 days of
+                        financial news using
+                        <strong class="text-white">
+                            FinBERT
+                        </strong>
+                        financial sentiment analysis.
+
+                    </p>
+
+                </div>
+
+
+                <div class="
+                    px-4
+                    py-2
+                    rounded-full
+                    bg-white/10
+                    border
+                    border-white/20
+                ">
+
+                    <span class="
+                        text-sm
+                        font-semibold
+                    ">
+
+                        AI MODEL:
+                        <span class="text-green-300">
+                            FinBERT
+                        </span>
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =================================================
+         MAIN
+         ================================================= -->
+
+    <main class="
+        max-w-7xl
+        mx-auto
+        px-6
+        py-8
+    ">
+
+
+        <!-- =================================================
+             COMPANY SELECTOR
+             ================================================= -->
+
+        <section class="
+            glass
+            rounded-2xl
+            p-6
+            mb-8
+        ">
+
+            <div class="
+                grid
+                grid-cols-1
+                md:grid-cols-3
+                gap-5
+                items-end
+            ">
+
+
+                <div class="md:col-span-2">
+
+                    <label class="
+                        block
+                        text-sm
+                        font-semibold
+                        text-slate-700
+                        mb-2
+                    ">
+
+                        Select Company
+
+                    </label>
+
+
+                    <select
+                        id="companySelect"
+                        class="
+                            w-full
+                            rounded-xl
+                            border
+                            border-slate-300
+                            px-4
+                            py-3
+                            bg-white
+                            focus:outline-none
+                            focus:ring-2
+                            focus:ring-indigo-500
+                        "
+                    >
+
+                        <option value="">
+                            Select a company
+                        </option>
+
+                        <option value="RELIANCE.NS">
+                            Reliance Industries
+                        </option>
+
+                        <option value="TCS.NS">
+                            TCS
+                        </option>
+
+                        <option value="INFY.NS">
+                            Infosys
+                        </option>
+
+                        <option value="HDFCBANK.NS">
+                            HDFC Bank
+                        </option>
+
+                        <option value="ICICIBANK.NS">
+                            ICICI Bank
+                        </option>
+
+                        <option value="SBIN.NS">
+                            State Bank of India
+                        </option>
+
+                        <option value="ITC.NS">
+                            ITC
+                        </option>
+
+                        <option value="LT.NS">
+                            Larsen & Toubro
+                        </option>
+
+                        <option value="BHARTIARTL.NS">
+                            Bharti Airtel
+                        </option>
+
+                        <option value="HINDUNILVR.NS">
+                            Hindustan Unilever
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <button
+                    onclick="analyzeNews()"
+                    id="analyzeButton"
+                    class="
+                        w-full
+                        bg-indigo-600
+                        hover:bg-indigo-700
+                        text-white
+                        font-semibold
+                        rounded-xl
+                        px-5
+                        py-3
+                        transition
+                    "
+                >
+
+                    Analyze News
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             LOADING
+             ================================================= -->
+
+        <section
+            id="loading"
+            class="hidden glass rounded-2xl p-10 text-center mb-8"
+        >
+
+            <div class="
+                inline-block
+                w-10
+                h-10
+                border-4
+                border-indigo-200
+                border-t-indigo-600
+                rounded-full
+                animate-spin
+            "></div>
+
+
+            <p class="
+                mt-4
+                font-semibold
+                text-slate-700
+            ">
+
+                Analyzing the last 8 days
+                using FinBERT...
+
+            </p>
+
+
+            <p class="
+                mt-2
+                text-sm
+                text-slate-500
+            ">
+
+                Fetching financial news and
+                calculating individual article sentiment.
+
+            </p>
+
+        </section>
+
+
+
+        <!-- =================================================
+             ERROR
+             ================================================= -->
+
+        <section
+            id="errorBox"
+            class="
+                hidden
+                mb-8
+                rounded-xl
+                bg-red-50
+                border
+                border-red-200
+                p-5
+                text-red-700
+            "
+        ></section>
+
+
+
+        <!-- =================================================
+             RESULTS
+             ================================================= -->
+
+        <section
+            id="results"
+            class="hidden"
+        >
+
+
+            <!-- COMPANY -->
+
+            <div class="
+                glass
+                rounded-2xl
+                p-6
+                mb-8
+            ">
+
+                <div class="
+                    flex
+                    flex-col
+                    md:flex-row
+                    md:items-center
+                    md:justify-between
+                    gap-3
+                ">
+
+                    <div>
+
+                        <p class="
+                            text-sm
+                            text-slate-500
+                        ">
+
+                            Company
+
+                        </p>
+
+
+                        <h2
+                            id="companyName"
+                            class="
+                                text-2xl
+                                font-bold
+                                text-slate-900
+                            "
+                        ></h2>
+
+
+                        <p
+                            id="companySymbol"
+                            class="
+                                text-sm
+                                text-slate-500
+                                mt-1
+                            "
+                        ></p>
+
+                    </div>
+
+
+                    <div
+                        id="overallBadge"
+                        class="
+                            inline-flex
+                            px-5
+                            py-3
+                            rounded-full
+                            font-bold
+                            self-start
+                            md:self-auto
+                        "
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 SUMMARY CARDS
+                 ================================================= -->
+
+            <div class="
+                grid
+                grid-cols-1
+                sm:grid-cols-2
+                lg:grid-cols-4
+                gap-5
+                mb-8
+            ">
+
+
+                <div class="
+                    glass
+                    rounded-2xl
+                    p-6
+                ">
+
+                    <p class="
+                        text-sm
+                        text-slate-500
+                    ">
+
+                        Overall Sentiment
+
+                    </p>
+
+
+                    <h3
+                        id="sentimentValue"
+                        class="
+                            text-2xl
+                            font-bold
+                            mt-2
+                        "
+                    ></h3>
+
+
+                    <p class="
+                        text-xs
+                        text-slate-500
+                        mt-2
+                    ">
+
+                        Average FinBERT
+                        signed confidence
+
+                    </p>
+
+                </div>
+
+
+
+                <div class="
+                    glass
+                    rounded-2xl
+                    p-6
+                ">
+
+                    <p class="
+                        text-sm
+                        text-slate-500
+                    ">
+
+                        Positive News
+
+                    </p>
+
+
+                    <h3
+                        id="positiveCount"
+                        class="
+                            text-3xl
+                            font-bold
+                            text-green-600
+                            mt-2
+                        "
+                    >
+                        0
+                    </h3>
+
+                </div>
+
+
+
+                <div class="
+                    glass
+                    rounded-2xl
+                    p-6
+                ">
+
+                    <p class="
+                        text-sm
+                        text-slate-500
+                    ">
+
+                        Negative News
+
+                    </p>
+
+
+                    <h3
+                        id="negativeCount"
+                        class="
+                            text-3xl
+                            font-bold
+                            text-red-600
+                            mt-2
+                        "
+                    >
+                        0
+                    </h3>
+
+                </div>
+
+
+
+                <div class="
+                    glass
+                    rounded-2xl
+                    p-6
+                ">
+
+                    <p class="
+                        text-sm
+                        text-slate-500
+                    ">
+
+                        Neutral News
+
+                    </p>
+
+
+                    <h3
+                        id="neutralCount"
+                        class="
+                            text-3xl
+                            font-bold
+                            text-amber-600
+                            mt-2
+                        "
+                    >
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 CHARTS
+                 ================================================= -->
+
+            <div class="
+                grid
+                grid-cols-1
+                lg:grid-cols-2
+                gap-6
+                mb-8
+            ">
+
+
+                <!-- DISTRIBUTION -->
+
+                <div class="
+                    glass
+                    rounded-2xl
+                    p-6
+                ">
+
+                    <h3 class="
+                        text-lg
+                        font-bold
+                        text-slate-900
+                    ">
+
+                        Sentiment Distribution
+
+                    </h3>
+
+
+                    <p class="
+                        text-sm
+                        text-slate-500
+                        mt-1
+                        mb-5
+                    ">
+
+                        Distribution of individual
+                        FinBERT classifications.
+
+                    </p>
+
+
+                    <div class="
+                        h-72
+                        flex
+                        justify-center
+                    ">
+
+                        <canvas
+                            id="distributionChart"
+                        ></canvas>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- DAILY TREND -->
+
+                <div class="
+                    glass
+                    rounded-2xl
+                    p-6
+                ">
+
+                    <h3 class="
+                        text-lg
+                        font-bold
+                        text-slate-900
+                    ">
+
+                        Daily Sentiment Trend
+
+                    </h3>
+
+
+                    <p class="
+                        text-sm
+                        text-slate-500
+                        mt-1
+                        mb-5
+                    ">
+
+                        Average FinBERT sentiment score
+                        by day.
+
+                    </p>
+
+
+                    <div class="h-72">
+
+                        <canvas
+                            id="trendChart"
+                        ></canvas>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 NEWS LIST
+                 ================================================= -->
+
+            <div class="
+                glass
+                rounded-2xl
+                p-6
+            ">
+
+                <div class="
+                    flex
+                    flex-col
+                    md:flex-row
+                    md:items-center
+                    md:justify-between
+                    gap-2
+                    mb-6
+                ">
+
+                    <div>
+
+                        <h3 class="
+                            text-xl
+                            font-bold
+                            text-slate-900
+                        ">
+
+                            Latest Financial News
+
+                        </h3>
+
+
+                        <p class="
+                            text-sm
+                            text-slate-500
+                            mt-1
+                        ">
+
+                            Each article is independently
+                            analyzed using FinBERT.
+
+                        </p>
+
+                    </div>
+
+
+                    <div class="
+                        text-sm
+                        text-slate-500
+                    ">
+
+                        Articles:
+                        <span
+                            id="newsCount"
+                            class="font-semibold"
+                        >
+                            0
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="newsList"
+                    class="space-y-4"
+                ></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+<script>
+
+    // =====================================================
+    // CHART VARIABLES
+    // =====================================================
+
+    let distributionChart = null;
+
+    let trendChart = null;
+
+
+
+    // =====================================================
+    // SENTIMENT CLASS
+    // =====================================================
+
+    function getSentimentClass(
+        sentiment
+    ) {
+
+        if (
+            sentiment === "Positive"
+        ) {
+
+            return "positive";
+
+        }
+
+
+        if (
+            sentiment === "Negative"
+        ) {
+
+            return "negative";
+
+        }
+
+
+        return "neutral";
+
+    }
+
+
+
+    // =====================================================
+    // SENTIMENT BADGE
+    // =====================================================
+
+    function createSentimentBadge(
+        sentiment,
+        score
+    ) {
+
+        const className =
+            getSentimentClass(
+                sentiment
+            );
+
+
+        const scoreText =
+            Number(score || 0)
+                .toFixed(3);
+
+
+        return `
+
+            <span class="
+                ${className}
+                inline-flex
+                items-center
+                gap-2
+                px-3
+                py-1.5
+                rounded-full
+                text-xs
+                font-bold
+            ">
+
+                ${sentiment}
+
+                <span class="opacity-70">
+                    ${scoreText}
+                </span>
+
+            </span>
+
+        `;
+
+    }
+
+
+
+    // =====================================================
+    // ANALYZE NEWS
+    // =====================================================
+
+    async function analyzeNews() {
+
+        const company =
+            document.getElementById(
+                "companySelect"
+            ).value;
+
+
+        const loading =
+            document.getElementById(
+                "loading"
+            );
+
+
+        const results =
+            document.getElementById(
+                "results"
+            );
+
+
+        const errorBox =
+            document.getElementById(
+                "errorBox"
+            );
+
+
+        const button =
+            document.getElementById(
+                "analyzeButton"
+            );
+
+
+        if (!company) {
+
+            errorBox.textContent =
+                "Please select a company.";
+
+            errorBox.classList.remove(
+                "hidden"
+            );
+
+            return;
+
+        }
+
+
+        errorBox.classList.add(
+            "hidden"
+        );
+
+
+        results.classList.add(
+            "hidden"
+        );
+
+
+        loading.classList.remove(
+            "hidden"
+        );
+
+
+        button.disabled = true;
+
+        button.textContent =
+            "Analyzing...";
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/news-analysis/?company=${encodeURIComponent(company)}`
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (
+                !response.ok ||
+                !data.success
+            ) {
+
+                throw new Error(
+                    data.message ||
+                    "News analysis failed."
+                );
+
+            }
+
+
+            displayResults(
+                data
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                error
+            );
+
+
+            errorBox.textContent =
+                error.message;
+
+
+            errorBox.classList.remove(
+                "hidden"
+            );
+
+
+        } finally {
+
+            loading.classList.add(
+                "hidden"
+            );
+
+
+            button.disabled = false;
+
+            button.textContent =
+                "Analyze News";
+
+        }
+
+    }
+
+
+
+    // =====================================================
+    // DISPLAY RESULTS
+    // =====================================================
+
+    function displayResults(
+        data
+    ) {
+
+        document
+            .getElementById(
+                "results"
+            )
+            .classList.remove(
+                "hidden"
+            );
+
+
+        // -------------------------------------------------
+        // COMPANY
+        // -------------------------------------------------
+
+        document
+            .getElementById(
+                "companyName"
+            )
+            .textContent =
+            data.company_name;
+
+
+        document
+            .getElementById(
+                "companySymbol"
+            )
+            .textContent =
+            data.company;
+
+
+        // -------------------------------------------------
+        // OVERALL SENTIMENT
+        // -------------------------------------------------
+
+        const overallBadge =
+            document.getElementById(
+                "overallBadge"
+            );
+
+
+        overallBadge.className =
+            "inline-flex px-5 py-3 rounded-full font-bold self-start md:self-auto "
+            + getSentimentClass(
+                data.sentiment
+            );
+
+
+        overallBadge.innerHTML =
+            data.sentiment;
+
+
+        document
+            .getElementById(
+                "sentimentValue"
+            )
+            .textContent =
+            `${data.sentiment} (${Number(data.score || 0).toFixed(3)})`;
+
+
+        // -------------------------------------------------
+        // COUNTS
+        // -------------------------------------------------
+
+        document
+            .getElementById(
+                "positiveCount"
+            )
+            .textContent =
+            data.positive;
+
+
+        document
+            .getElementById(
+                "negativeCount"
+            )
+            .textContent =
+            data.negative;
+
+
+        document
+            .getElementById(
+                "neutralCount"
+            )
+            .textContent =
+            data.neutral;
+
+
+        document
+            .getElementById(
+                "newsCount"
+            )
+            .textContent =
+            data.news_count;
+
+
+        // -------------------------------------------------
+        // CHARTS
+        // -------------------------------------------------
+
+        createDistributionChart(
+            data
+        );
+
+
+        createTrendChart(
+            data.graph || []
+        );
+
+
+        // -------------------------------------------------
+        // NEWS
+        // -------------------------------------------------
+
+        createNewsList(
+            data.news || []
+        );
+
+    }
+
+
+
+    // =====================================================
+    // DISTRIBUTION CHART
+    // =====================================================
+
+    function createDistributionChart(
+        data
+    ) {
+
+        const canvas =
+            document.getElementById(
+                "distributionChart"
+            );
+
+
+        if (distributionChart) {
+
+            distributionChart.destroy();
+
+        }
+
+
+        distributionChart =
+            new Chart(
+                canvas,
+                {
+
+                    type: "doughnut",
+
+                    data: {
+
+                        labels: [
+                            "Positive",
+                            "Negative",
+                            "Neutral"
+                        ],
+
+                        datasets: [
+
+                            {
+
+                                data: [
+
+                                    data.positive || 0,
+
+                                    data.negative || 0,
+
+                                    data.neutral || 0
+
+                                ]
+
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        plugins: {
+
+                            legend: {
+
+                                position: "bottom"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+    }
+
+
+
+    // =====================================================
+    // TREND CHART
+    // =====================================================
+
+    function createTrendChart(
+        graph
+    ) {
+
+        const canvas =
+            document.getElementById(
+                "trendChart"
+            );
+
+
+        if (trendChart) {
+
+            trendChart.destroy();
+
+        }
+
+
+        const labels =
+            graph.map(
+                item => item.date
+            );
+
+
+        const values =
+            graph.map(
+                item =>
+                    Number(
+                        item.sentiment || 0
+                    )
+            );
+
+
+        trendChart =
+            new Chart(
+                canvas,
+                {
+
+                    type: "line",
+
+                    data: {
+
+                        labels: labels,
+
+                        datasets: [
+
+                            {
+
+                                label:
+                                    "FinBERT Sentiment",
+
+                                data: values,
+
+                                tension: 0.35,
+
+                                fill: false
+
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        scales: {
+
+                            y: {
+
+                                min: -1,
+
+                                max: 1,
+
+                                ticks: {
+
+                                    callback:
+                                        function(value) {
+
+                                            if (
+                                                value === 1
+                                            ) {
+                                                return "Positive";
+                                            }
+
+                                            if (
+                                                value === 0
+                                            ) {
+                                                return "Neutral";
+                                            }
+
+                                            if (
+                                                value === -1
+                                            ) {
+                                                return "Negative";
+                                            }
+
+                                            return value;
+                                        }
+
+                                }
+
+                            }
+
+                        },
+
+                        plugins: {
+
+                            legend: {
+
+                                display: true
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+    }
+
+
+
+    // =====================================================
+    // NEWS LIST
+    // =====================================================
+
+    function createNewsList(
+        news
+    ) {
+
+        const container =
+            document.getElementById(
+                "newsList"
+            );
+
+
+        container.innerHTML = "";
+
+
+        if (!news.length) {
+
+            container.innerHTML = `
+
+                <div class="
+                    text-center
+                    py-10
+                    text-slate-500
+                ">
+
+                    No financial news found.
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+        news.forEach(
+            function(item) {
+
+                // -----------------------------------------
+                // IMPORTANT:
+                // Use INDIVIDUAL article sentiment.
+                // Do NOT use overall sentiment here.
+                // -----------------------------------------
+
+                const sentiment =
+                    item.sentiment ||
+                    "Neutral";
+
+
+                const score =
+                    Number(
+                        item.sentiment_score ||
+                        0
+                    );
+
+
+                const description =
+                    item.description ||
+                    "";
+
+
+                const published =
+                    item.published_at ||
+                    "";
+
+
+                const source =
+                    item.source ||
+                    "Unknown source";
+
+
+                const url =
+                    item.url ||
+                    "#";
+
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                card.className =
+                    "news-card border border-slate-200 rounded-xl p-5 bg-white";
+
+
+                card.innerHTML = `
+
+                    <div class="
+                        flex
+                        flex-col
+                        lg:flex-row
+                        lg:items-start
+                        lg:justify-between
+                        gap-4
+                    ">
+
+                        <div class="flex-1">
+
+                            <div class="
+                                flex
+                                flex-wrap
+                                items-center
+                                gap-2
+                                mb-3
+                            ">
+
+                                ${createSentimentBadge(
+                                    sentiment,
+                                    score
+                                )}
+
+                                <span class="
+                                    text-xs
+                                    text-slate-500
+                                ">
+
+                                    ${escapeHtml(
+                                        source
+                                    )}
+
+                                </span>
+
+                            </div>
+
+
+                            <h4 class="
+                                text-lg
+                                font-bold
+                                text-slate-900
+                                leading-snug
+                            ">
+
+                                ${escapeHtml(
+                                    item.title ||
+                                    "Untitled"
+                                )}
+
+                            </h4>
+
+
+                            <p class="
+                                text-sm
+                                text-slate-600
+                                mt-3
+                                leading-relaxed
+                            ">
+
+                                ${escapeHtml(
+                                    description
+                                )}
+
+                            </p>
+
+
+                            <div class="
+                                mt-4
+                                text-xs
+                                text-slate-500
+                            ">
+
+                                ${escapeHtml(
+                                    published
+                                )}
+
+                            </div>
+
+                        </div>
+
+
+                        <div>
+
+                            <a
+                                href="${escapeAttribute(url)}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="
+                                    inline-flex
+                                    px-4
+                                    py-2
+                                    rounded-lg
+                                    bg-slate-900
+                                    text-white
+                                    text-sm
+                                    font-semibold
+                                    hover:bg-slate-700
+                                "
+                            >
+
+                                Read Article
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+
+                container.appendChild(
+                    card
+                );
+
+            }
+        );
+
+    }
+
+
+
+    // =====================================================
+    // HTML ESCAPE
+    // =====================================================
+
+    function escapeHtml(
+        value
+    ) {
+
+        const div =
+            document.createElement(
+                "div"
+            );
+
+
+        div.textContent =
+            value || "";
+
+
+        return div.innerHTML;
+
+    }
+
+
+
+    function escapeAttribute(
+        value
+    ) {
+
+        return String(
+            value || ""
+        )
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        );
+
+    }
+
+</script>
+
+
+</body>
+
+</html>

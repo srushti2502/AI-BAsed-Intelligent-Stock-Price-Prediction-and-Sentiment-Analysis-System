@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        AI Stock Price Prediction
+    </title>
+
+
+    <!-- Tailwind -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+
+    <!-- Chart.js -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+
+    <style>
+
+        body {
+
+            font-family:
+                'Inter',
+                sans-serif;
+
+        }
+
+
+        .page-bg {
+
+            min-height: 100vh;
+
+            background:
+
+                radial-gradient(
+                    circle at 10% 15%,
+                    rgba(34,211,238,.20),
+                    transparent 32%
+                ),
+
+                radial-gradient(
+                    circle at 90% 85%,
+                    rgba(139,92,246,.22),
+                    transparent 35%
+                ),
+
+                linear-gradient(
+                    135deg,
+                    #1e3a5f,
+                    #234e70 45%,
+                    #43358b
+                );
+
+        }
+
+
+        .main-content {
+
+            margin-left: 260px;
+
+            min-height: 100vh;
+
+            padding: 30px;
+
+        }
+
+
+        .card {
+
+            background:
+                rgba(255,255,255,.10);
+
+            backdrop-filter:
+                blur(20px);
+
+            border:
+                1px solid
+                rgba(255,255,255,.15);
+
+            border-radius:
+                22px;
+
+            box-shadow:
+                0 20px 50px
+                rgba(15,23,42,.18);
+
+        }
+
+
+        .input {
+
+            width: 100%;
+
+            padding: 14px 16px;
+
+            border-radius: 12px;
+
+            border:
+                1px solid
+                rgba(255,255,255,.15);
+
+            background:
+                rgba(15,23,42,.25);
+
+            color: white;
+
+            outline: none;
+
+        }
+
+
+        .input option {
+
+            background:
+                #1e3a5f;
+
+            color: white;
+
+        }
+
+
+        .predict-btn {
+
+            width: 100%;
+
+            padding: 15px;
+
+            border-radius: 13px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #06b6d4,
+                    #4f46e5
+                );
+
+            color: white;
+
+            font-weight: 700;
+
+            border: none;
+
+            cursor: pointer;
+
+        }
+
+
+        .predict-btn:disabled {
+
+            opacity: .6;
+
+            cursor:
+                not-allowed;
+
+        }
+
+
+        .metric {
+
+            background:
+                rgba(15,23,42,.20);
+
+            border:
+                1px solid
+                rgba(255,255,255,.10);
+
+            border-radius:
+                16px;
+
+            padding: 20px;
+
+        }
+
+
+        .bullish {
+
+            background:
+                rgba(34,197,94,.12);
+
+            color:
+                #86efac;
+
+            border:
+                1px solid
+                rgba(34,197,94,.25);
+
+        }
+
+
+        .bearish {
+
+            background:
+                rgba(239,68,68,.12);
+
+            color:
+                #fca5a5;
+
+            border:
+                1px solid
+                rgba(239,68,68,.25);
+
+        }
+
+
+        .neutral {
+
+            background:
+                rgba(234,179,8,.12);
+
+            color:
+                #fde047;
+
+            border:
+                1px solid
+                rgba(234,179,8,.25);
+
+        }
+
+
+        .chart-box {
+
+            height:
+                400px;
+
+        }
+
+
+        .loader {
+
+            width: 45px;
+
+            height: 45px;
+
+            border:
+                4px solid
+                rgba(255,255,255,.15);
+
+            border-top-color:
+                #22d3ee;
+
+            border-radius:
+                50%;
+
+            animation:
+                spin .8s linear infinite;
+
+            margin:
+                auto;
+
+        }
+
+
+        @keyframes spin {
+
+            to {
+
+                transform:
+                    rotate(360deg);
+
+            }
+
+        }
+
+
+        @media(max-width:900px) {
+
+            .main-content {
+
+                margin-left:
+                    75px;
+
+                padding:
+                    20px;
+
+            }
+
+        }
+
+
+        .recommendation-badge { display:inline-flex; align-items:center; justify-content:center; min-width:150px; padding:12px 24px; border-radius:999px; font-size:18px; font-weight:800; letter-spacing:.04em; }
+        .recommendation-buy { background:rgba(34,197,94,.16); color:#86efac; border:1px solid rgba(34,197,94,.30); }
+        .recommendation-hold { background:rgba(234,179,8,.16); color:#fde047; border:1px solid rgba(234,179,8,.30); }
+        .recommendation-sell { background:rgba(239,68,68,.16); color:#fca5a5; border:1px solid rgba(239,68,68,.30); }
+        .recommendation-neutral { background:rgba(148,163,184,.14); color:#cbd5e1; border:1px solid rgba(148,163,184,.25); }
+
+    </style>
+
+</head>
+
+
+<body class="page-bg">
+
+
+<!-- ======================================================
+     HEADER / SIDEBAR
+====================================================== -->
+
+{% if request.session.utype == "admin" %}
+
+    {% include "admin_top.html" %}
+
+{% else %}
+
+    {% include "top_user.html" %}
+
+{% endif %}
+
+
+
+<!-- ======================================================
+     MAIN
+====================================================== -->
+
+<main class="main-content">
+
+
+    <!-- HEADER -->
+
+    <div class="mb-8">
+
+        <p class="
+            text-cyan-300
+            text-sm
+            font-semibold
+            uppercase
+            tracking-widest
+        ">
+
+            AI STOCK ANALYSIS
+
+        </p>
+
+
+        <h1 class="
+            text-3xl
+            md:text-4xl
+            font-extrabold
+            text-white
+            mt-2
+        ">
+
+            Stock Price Prediction
+
+        </h1>
+
+
+        <p class="
+            text-blue-100/70
+            mt-2
+        ">
+
+            Predict future stock prices using
+            your pre-trained LSTM deep learning model.
+
+        </p>
+
+    </div>
+
+
+
+    <!-- ==================================================
+         INPUT CARD
+    =================================================== -->
+
+    <div class="card p-6 md:p-8">
+
+
+        <div class="
+            grid
+            grid-cols-1
+            lg:grid-cols-3
+            gap-8
+        ">
+
+
+            <!-- FORM -->
+
+            <div class="lg:col-span-2">
+
+                <h2 class="
+                    text-xl
+                    font-bold
+                    text-white
+                    mb-6
+                ">
+
+                    Predict Company Stock
+
+                </h2>
+
+
+                <form id="predictionForm">
+
+                    {% csrf_token %}
+
+
+                    <!-- COMPANY -->
+
+                    <div class="mb-5">
+
+                        <label class="
+                            block
+                            text-sm
+                            font-semibold
+                            text-white
+                            mb-2
+                        ">
+
+                            Select Company
+
+                        </label>
+
+
+                        <select
+                            id="company"
+                            class="input"
+                            required
+                        >
+
+                            <option value="">
+                                -- Select Company --
+                            </option>
+
+                            <option value="RELIANCE.NS">
+                                Reliance Industries
+                            </option>
+
+                            <option value="TCS.NS">
+                                TCS
+                            </option>
+
+                            <option value="INFY.NS">
+                                Infosys
+                            </option>
+
+                            <option value="HDFCBANK.NS">
+                                HDFC Bank
+                            </option>
+
+                            <option value="ICICIBANK.NS">
+                                ICICI Bank
+                            </option>
+
+                            <option value="SBIN.NS">
+                                State Bank of India
+                            </option>
+
+                            <option value="ITC.NS">
+                                ITC
+                            </option>
+
+                            <option value="LT.NS">
+                                Larsen & Toubro
+                            </option>
+
+                            <option value="BHARTIARTL.NS">
+                                Bharti Airtel
+                            </option>
+
+                            <option value="HINDUNILVR.NS">
+                                Hindustan Unilever
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <!-- SELECTED COMPANY -->
+
+                    <div id="companyInfo"
+                         class="
+                         hidden
+                         mb-5
+                         p-4
+                         rounded-xl
+                         bg-white/5
+                         border
+                         border-white/10
+                         ">
+
+                        <p class="
+                            text-blue-100/50
+                            text-xs
+                            uppercase
+                        ">
+
+                            Selected Company
+
+                        </p>
+
+
+                        <p id="companyName"
+                           class="
+                           text-white
+                           font-bold
+                           text-lg
+                           mt-1
+                           ">
+
+                            -
+
+                        </p>
+
+
+                        <p id="companySymbol"
+                           class="
+                           text-cyan-300
+                           text-sm
+                           mt-1
+                           ">
+
+                            -
+
+                        </p>
+
+                    </div>
+
+
+
+                    <!-- DAYS -->
+
+                    <div class="mb-6">
+
+                        <label class="
+                            block
+                            text-sm
+                            font-semibold
+                            text-white
+                            mb-2
+                        ">
+
+                            Prediction Period
+
+                        </label>
+
+
+                        <select
+                            id="days"
+                            class="input"
+                        >
+
+                            <option value="1">
+                                Next 1 Day
+                            </option>
+
+                            <option value="3">
+                                Next 3 Days
+                            </option>
+
+                            <option value="5"
+                                    selected>
+                                Next 5 Days
+                            </option>
+
+                            <option value="7">
+                                Next 7 Days
+                            </option>
+
+                            <option value="10">
+                                Next 10 Days
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <!-- MODEL -->
+
+                    <div class="
+                        mb-6
+                        p-4
+                        rounded-xl
+                        bg-white/5
+                        border
+                        border-white/10
+                    ">
+
+                        <p class="
+                            text-white
+                            font-semibold
+                        ">
+
+                            🧠 LSTM Deep Learning
+
+                        </p>
+
+
+                        <p class="
+                            text-blue-100/50
+                            text-sm
+                            mt-1
+                        ">
+
+                            Uses the pre-trained model
+                            generated from the admin training module.
+
+                        </p>
+
+                    </div>
+
+
+
+                    <!-- BUTTON -->
+
+                    <button
+                        type="submit"
+                        id="predictButton"
+                        class="predict-btn"
+                    >
+
+                        <span id="buttonText">
+
+                            🚀 Predict Stock Price
+
+                        </span>
+
+                    </button>
+
+
+                </form>
+
+            </div>
+
+
+
+            <!-- INFO -->
+
+            <div class="space-y-4">
+
+
+                <div class="
+                    p-5
+                    rounded-xl
+                    bg-white/5
+                    border
+                    border-white/10
+                ">
+
+                    <h3 class="
+                        text-white
+                        font-bold
+                        mb-2
+                    ">
+
+                        📊 Latest Market Data
+
+                    </h3>
+
+
+                    <p class="
+                        text-blue-100/60
+                        text-sm
+                        leading-6
+                    ">
+
+                        The system fetches the latest available
+                        market closing prices and uses the most
+                        recent 60 prices as the LSTM input.
+
+                    </p>
+
+                </div>
+
+
+                <div class="
+                    p-5
+                    rounded-xl
+                    bg-white/5
+                    border
+                    border-white/10
+                ">
+
+                    <h3 class="
+                        text-white
+                        font-bold
+                        mb-2
+                    ">
+
+                        🤖 Prediction Process
+
+                    </h3>
+
+
+                    <div class="
+                        text-blue-100/60
+                        text-sm
+                        leading-7
+                    ">
+
+                        1. Fetch latest market data<br>
+
+                        2. Take latest 60 closing prices<br>
+
+                        3. Load trained LSTM model<br>
+
+                        4. Predict future prices<br>
+
+                        5. Display forecast from today
+
+                    </div>
+
+                </div>
+
+
+                <div class="
+                    p-5
+                    rounded-xl
+                    bg-white/5
+                    border
+                    border-white/10
+                ">
+
+                    <h3 class="
+                        text-white
+                        font-bold
+                        mb-2
+                    ">
+
+                        📅 Forecast Dates
+
+                    </h3>
+
+
+                    <p class="
+                        text-blue-100/60
+                        text-sm
+                        leading-6
+                    ">
+
+                        Forecast dates begin from the
+                        current calendar date and continue
+                        for the selected prediction period.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ==================================================
+         LOADING
+    =================================================== -->
+
+    <div id="loading"
+         class="
+         hidden
+         card
+         mt-6
+         p-12
+         text-center
+         ">
+
+        <div class="loader"></div>
+
+
+        <p class="
+            text-white
+            font-semibold
+            mt-5
+        ">
+
+            AI is generating prediction...
+
+        </p>
+
+
+        <p class="
+            text-blue-100/50
+            text-sm
+            mt-2
+        ">
+
+            Fetching latest market data and
+            running the trained LSTM model.
+
+        </p>
+
+    </div>
+
+
+
+    <!-- ==================================================
+         ERROR
+    =================================================== -->
+
+    <div id="errorBox"
+         class="
+         hidden
+         card
+         mt-6
+         p-6
+         ">
+
+        <p class="
+            text-red-300
+            font-bold
+        ">
+
+            ⚠️ Prediction Failed
+
+        </p>
+
+
+        <p id="errorMessage"
+           class="
+           text-red-100/60
+           text-sm
+           mt-2
+           ">
+
+            -
+
+        </p>
+
+    </div>
+
+
+
+    <!-- ==================================================
+         RESULT
+    =================================================== -->
+
+    <div id="result"
+         class="
+         hidden
+         mt-6
+         ">
+
+
+        <!-- RESULT HEADER -->
+
+        <div class="
+            card
+            p-6
+            mb-5
+        ">
+
+            <div class="
+                flex
+                flex-col
+                md:flex-row
+                md:justify-between
+                gap-4
+            ">
+
+
+                <div>
+
+                    <p class="
+                        text-cyan-300
+                        text-xs
+                        uppercase
+                        tracking-widest
+                    ">
+
+                        AI Prediction Report
+
+                    </p>
+
+
+                    <h2 id="resultCompany"
+                        class="
+                        text-2xl
+                        md:text-3xl
+                        font-extrabold
+                        text-white
+                        mt-2
+                        ">
+
+                        -
+
+                    </h2>
+
+
+                    <p id="resultSymbol"
+                       class="
+                       text-blue-100/50
+                       text-sm
+                       mt-1
+                       ">
+
+                        -
+
+                    </p>
+
+                </div>
+
+
+                <div class="text-left md:text-right">
+
+                    <span id="trendBadge"
+                          class="
+                          inline-flex
+                          px-4
+                          py-2
+                          rounded-full
+                          text-sm
+                          font-bold
+                          ">
+
+                        -
+
+                    </span>
+
+
+                    <p class="
+                        text-blue-100/40
+                        text-xs
+                        mt-2
+                    ">
+
+                        Predicted Trend
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- METRICS -->
+
+        <div class="
+            grid
+            grid-cols-1
+            sm:grid-cols-2
+            lg:grid-cols-4
+            gap-4
+            mb-5
+        ">
+
+
+            <div class="metric">
+
+                <p class="
+                    text-blue-100/45
+                    text-xs
+                    uppercase
+                ">
+
+                    Latest Price
+
+                </p>
+
+
+                <p id="actualPrice"
+                   class="
+                   text-2xl
+                   font-extrabold
+                   text-white
+                   mt-2
+                   ">
+
+                    ₹ -
+
+                </p>
+
+
+                <p id="latestDate"
+                   class="
+                   text-blue-100/40
+                   text-xs
+                   mt-1
+                   ">
+
+                    Latest market date: -
+
+                </p>
+
+            </div>
+
+
+
+            <div class="metric">
+
+                <p class="
+                    text-blue-100/45
+                    text-xs
+                    uppercase
+                ">
+
+                    Final Predicted Price
+
+                </p>
+
+
+                <p id="predictedPrice"
+                   class="
+                   text-2xl
+                   font-extrabold
+                   text-cyan-300
+                   mt-2
+                   ">
+
+                    ₹ -
+
+                </p>
+
+
+                <p id="predictionStart"
+                   class="
+                   text-blue-100/40
+                   text-xs
+                   mt-1
+                   ">
+
+                    Forecast starts: -
+
+                </p>
+
+            </div>
+
+
+
+            <div class="metric">
+
+                <p class="
+                    text-blue-100/45
+                    text-xs
+                    uppercase
+                ">
+
+                    Expected Change
+
+                </p>
+
+
+                <p id="changePercent"
+                   class="
+                   text-2xl
+                   font-extrabold
+                   text-white
+                   mt-2
+                   ">
+
+                    -
+
+                </p>
+
+
+                <p class="
+                    text-blue-100/40
+                    text-xs
+                    mt-1
+                ">
+
+                    From latest market price
+
+                </p>
+
+            </div>
+
+
+
+            <div class="metric">
+
+                <p class="
+                    text-blue-100/45
+                    text-xs
+                    uppercase
+                ">
+
+                    Model
+
+                </p>
+
+
+                <p class="
+                   text-2xl
+                   font-extrabold
+                   text-white
+                   mt-2
+                ">
+
+                    LSTM
+
+                </p>
+
+
+                <p id="dataPoints"
+                   class="
+                   text-blue-100/40
+                   text-xs
+                   mt-1
+                   ">
+
+                    -
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- CHART -->
+
+        <div class="
+            card
+            p-6
+            mb-5
+        ">
+
+            <div class="mb-5">
+
+                <h3 class="
+                    text-lg
+                    font-bold
+                    text-white
+                ">
+
+                    Future Price Forecast
+
+                </h3>
+
+
+                <p class="
+                    text-blue-100/45
+                    text-xs
+                    mt-1
+                ">
+
+                    LSTM predicted prices starting
+                    from the current calendar date.
+
+                </p>
+
+            </div>
+
+
+            <div class="chart-box">
+
+                <canvas id="predictionChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- FORECAST TABLE -->
+
+        <div class="
+            card
+            p-6
+            mb-5
+        ">
+
+            <h3 class="
+                text-lg
+                font-bold
+                text-white
+                mb-5
+            ">
+
+                Day-wise Future Forecast
+
+            </h3>
+
+
+            <div class="overflow-x-auto">
+
+                <table class="
+                    w-full
+                    text-sm
+                ">
+
+                    <thead>
+
+                        <tr class="
+                            border-b
+                            border-white/10
+                        ">
+
+                            <th class="
+                                text-left
+                                p-3
+                                text-blue-100/50
+                            ">
+
+                                Day
+
+                            </th>
+
+
+                            <th class="
+                                text-left
+                                p-3
+                                text-blue-100/50
+                            ">
+
+                                Date
+
+                            </th>
+
+
+                            <th class="
+                                text-left
+                                p-3
+                                text-blue-100/50
+                            ">
+
+                                Predicted Price
+
+                            </th>
+
+
+                            <th class="
+                                text-left
+                                p-3
+                                text-blue-100/50
+                            ">
+
+                                Change
+
+                            </th>
+
+
+                            <th class="
+                                text-left
+                                p-3
+                                text-blue-100/50
+                            ">
+
+                                Trend
+
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="forecastBody">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ANALYSIS -->
+
+        <div class="
+            card
+            p-6
+            mb-5
+        ">
+
+            <h3 class="
+                text-lg
+                font-bold
+                text-white
+                mb-3
+            ">
+
+                🤖 AI Analysis
+
+            </h3>
+
+
+            <p id="analysis"
+               class="
+               text-blue-100/70
+               text-sm
+               leading-7
+               ">
+
+                -
+
+            </p>
+
+        </div>
+
+
+
+
+        <!-- AI INVESTMENT RECOMMENDATION -->
+        <div class="card p-6 mb-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                <div>
+                    <p class="text-cyan-300 text-xs uppercase tracking-widest">AI INVESTMENT ANALYSIS</p>
+                    <h3 class="text-xl font-bold text-white mt-2">🎯 AI Investment Recommendation</h3>
+                    <p class="text-blue-100/50 text-sm mt-1">Combines LSTM price prediction, financial news sentiment, and your holdings.</p>
+                </div>
+                <span id="recommendationBadge" class="recommendation-badge recommendation-neutral">HOLD</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+                <div class="metric"><p class="text-blue-100/45 text-xs uppercase">Price Prediction</p><p id="recommendationChange" class="text-2xl font-extrabold text-white mt-2">-</p><p class="text-blue-100/40 text-xs mt-1">Expected change</p></div>
+                <div class="metric"><p class="text-blue-100/45 text-xs uppercase">News Sentiment</p><p id="newsSentiment" class="text-xl font-extrabold text-white mt-2">-</p><p id="newsCount" class="text-blue-100/40 text-xs mt-1">News articles: -</p></div>
+                <div class="metric"><p class="text-blue-100/45 text-xs uppercase">Sentiment Score</p><p id="sentimentScore" class="text-2xl font-extrabold text-cyan-300 mt-2">-</p><p class="text-blue-100/40 text-xs mt-1">FinBERT analysis</p></div>
+                <div class="metric"><p class="text-blue-100/45 text-xs uppercase">Recommendation Score</p><p id="recommendationScore" class="text-2xl font-extrabold text-white mt-2">-</p><p class="text-blue-100/40 text-xs mt-1">Combined AI score</p></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+                <div class="metric"><p class="text-blue-100/45 text-xs uppercase">Your Holding</p><p id="holdingQuantity" class="text-2xl font-extrabold text-white mt-2">0</p><p class="text-blue-100/40 text-xs mt-1">Shares held</p></div>
+                <div class="metric"><p class="text-blue-100/45 text-xs uppercase">Average Purchase Price</p><p id="averagePurchasePrice" class="text-2xl font-extrabold text-white mt-2">₹ 0.00</p></div>
+                <div class="metric"><p class="text-blue-100/45 text-xs uppercase">Current Holding Value</p><p id="currentHoldingValue" class="text-2xl font-extrabold text-cyan-300 mt-2">₹ 0.00</p></div>
+                <div class="metric"><p class="text-blue-100/45 text-xs uppercase">Profit / Loss</p><p id="profitLoss" class="text-2xl font-extrabold text-white mt-2">₹ 0.00</p><p id="profitLossPercent" class="text-blue-100/40 text-xs mt-1">0.00%</p></div>
+            </div>
+
+            <div class="p-5 rounded-xl bg-white/5 border border-white/10">
+                <p class="text-blue-100/45 text-xs uppercase mb-2">AI Recommendation Reason</p>
+                <p id="recommendationReason" class="text-blue-100/70 text-sm leading-7">-</p>
+            </div>
+            <div class="mt-4 p-4 rounded-xl border border-cyan-300/10 bg-cyan-300/5">
+                <p class="text-cyan-100/60 text-xs leading-6"><strong>How it works:</strong> The recommendation considers predicted price movement, FinBERT financial-news sentiment, and whether you currently hold the selected stock.</p>
+            </div>
+        </div>
+
+        <!-- MODEL DETAILS -->
+
+        <div class="
+            card
+            p-6
+        ">
+
+            <h3 class="
+                text-lg
+                font-bold
+                text-white
+                mb-4
+            ">
+
+                🧠 Model Details
+
+            </h3>
+
+
+            <div class="
+                grid
+                grid-cols-1
+                md:grid-cols-3
+                gap-4
+            ">
+
+
+                <div>
+
+                    <p class="
+                        text-blue-100/40
+                        text-xs
+                    ">
+
+                        MAE
+
+                    </p>
+
+
+                    <p id="mae"
+                       class="
+                       text-white
+                       font-bold
+                       mt-1
+                       ">
+
+                        -
+
+                    </p>
+
+                </div>
+
+
+                <div>
+
+                    <p class="
+                        text-blue-100/40
+                        text-xs
+                    ">
+
+                        RMSE
+
+                    </p>
+
+
+                    <p id="rmse"
+                       class="
+                       text-white
+                       font-bold
+                       mt-1
+                       ">
+
+                        -
+
+                    </p>
+
+                </div>
+
+
+                <div>
+
+                    <p class="
+                        text-blue-100/40
+                        text-xs
+                    ">
+
+                        Historical Records Used
+
+                    </p>
+
+
+                    <p id="records"
+                       class="
+                       text-white
+                       font-bold
+                       mt-1
+                       ">
+
+                        -
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- DISCLAIMER -->
+
+        <div class="
+            mt-5
+            p-4
+            rounded-xl
+            border
+            border-yellow-300/10
+            bg-yellow-300/5
+        ">
+
+            <p class="
+                text-yellow-200/60
+                text-xs
+                leading-6
+            ">
+
+                ⚠️ <strong>Disclaimer:</strong>
+                AI stock predictions are estimates based on
+                historical patterns and the latest available
+                market data. They are not guaranteed future
+                prices or financial advice.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+
+<script>
+
+
+// ==========================================================
+// COMPANY NAMES
+// ==========================================================
+
+const companies = {
+
+    "RELIANCE.NS":
+        "Reliance Industries",
+
+    "TCS.NS":
+        "TCS",
+
+    "INFY.NS":
+        "Infosys",
+
+    "HDFCBANK.NS":
+        "HDFC Bank",
+
+    "ICICIBANK.NS":
+        "ICICI Bank",
+
+    "SBIN.NS":
+        "State Bank of India",
+
+    "ITC.NS":
+        "ITC",
+
+    "LT.NS":
+        "Larsen & Toubro",
+
+    "BHARTIARTL.NS":
+        "Bharti Airtel",
+
+    "HINDUNILVR.NS":
+        "Hindustan Unilever"
+
+};
+
+
+// ==========================================================
+// CHART
+// ==========================================================
+
+let predictionChart = null;
+
+
+// ==========================================================
+// COMPANY INFO
+// ==========================================================
+
+document
+    .getElementById("company")
+    .addEventListener(
+        "change",
+        function() {
+
+            const value =
+                this.value;
+
+            const info =
+                document.getElementById(
+                    "companyInfo"
+                );
+
+            if (value) {
+
+                info.classList.remove(
+                    "hidden"
+                );
+
+                document.getElementById(
+                    "companyName"
+                ).textContent =
+                    companies[value];
+
+                document.getElementById(
+                    "companySymbol"
+                ).textContent =
+                    value;
+
+            }
+
+            else {
+
+                info.classList.add(
+                    "hidden"
+                );
+
+            }
+
+        }
+    );
+
+
+// ==========================================================
+// FORMAT PRICE
+// ==========================================================
+
+function formatPrice(value) {
+
+    return "₹ " +
+        Number(value).toLocaleString(
+            "en-IN",
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        );
+
+}
+
+
+// ==========================================================
+// FORMAT PERCENT
+// ==========================================================
+
+function formatPercent(value) {
+
+    const number =
+        Number(value);
+
+    if (number > 0) {
+
+        return "+" +
+            number.toFixed(2) +
+            "%";
+
+    }
+
+    return number.toFixed(2) +
+        "%";
+
+}
+
+
+// ==========================================================
+// TREND CLASS
+// ==========================================================
+
+function trendClass(trend) {
+
+    trend =
+        String(trend)
+            .toLowerCase();
+
+    if (trend === "bullish") {
+
+        return "bullish";
+
+    }
+
+    if (trend === "bearish") {
+
+        return "bearish";
+
+    }
+
+    return "neutral";
+
+}
+
+
+// ==========================================================
+// SHOW ERROR
+// ==========================================================
+
+function showError(message) {
+
+    document
+        .getElementById("loading")
+        .classList.add("hidden");
+
+    document
+        .getElementById("result")
+        .classList.add("hidden");
+
+    document
+        .getElementById("errorBox")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("errorMessage")
+        .textContent =
+        message;
+
+}
+
+
+// ==========================================================
+// SHOW RESULT
+// ==========================================================
+
+function showResult(data) {
+
+    document
+        .getElementById("loading")
+        .classList.add("hidden");
+
+    document
+        .getElementById("errorBox")
+        .classList.add("hidden");
+
+    document
+        .getElementById("result")
+        .classList.remove("hidden");
+
+
+    // -----------------------------------------------
+    // Company
+    // -----------------------------------------------
+
+    document
+        .getElementById("resultCompany")
+        .textContent =
+        data.company_name;
+
+    document
+        .getElementById("resultSymbol")
+        .textContent =
+        data.symbol;
+
+
+    // -----------------------------------------------
+    // Prices
+    // -----------------------------------------------
+
+    document
+        .getElementById("actualPrice")
+        .textContent =
+        formatPrice(
+            data.actual_price
+        );
+
+
+    document
+        .getElementById("predictedPrice")
+        .textContent =
+        formatPrice(
+            data.predicted_price
+        );
+
+
+    // -----------------------------------------------
+    // Dates
+    // -----------------------------------------------
+
+    document
+        .getElementById("latestDate")
+        .textContent =
+        "Latest market date: " +
+        data.latest_market_date;
+
+
+    document
+        .getElementById("predictionStart")
+        .textContent =
+        "Forecast starts: " +
+        data.prediction_start_date;
+
+
+    // -----------------------------------------------
+    // Change
+    // -----------------------------------------------
+
+    const change =
+        Number(
+            data.change_percent
+        );
+
+    const changeElement =
+        document.getElementById(
+            "changePercent"
+        );
+
+    changeElement.textContent =
+        formatPercent(
+            change
+        );
+
+
+    if (change > 0) {
+
+        changeElement.className =
+            "text-2xl font-extrabold text-green-300 mt-2";
+
+    }
+
+    else if (change < 0) {
+
+        changeElement.className =
+            "text-2xl font-extrabold text-red-300 mt-2";
+
+    }
+
+    else {
+
+        changeElement.className =
+            "text-2xl font-extrabold text-yellow-300 mt-2";
+
+    }
+
+
+    // -----------------------------------------------
+    // Trend
+    // -----------------------------------------------
+
+    const badge =
+        document.getElementById(
+            "trendBadge"
+        );
+
+    badge.textContent =
+        data.trend;
+
+    badge.className =
+        "inline-flex px-4 py-2 rounded-full text-sm font-bold " +
+        trendClass(data.trend);
+
+
+    // -----------------------------------------------
+    // Records
+    // -----------------------------------------------
+
+    document
+        .getElementById("dataPoints")
+        .textContent =
+        "Records: " +
+        data.data_points;
+
+
+    document
+        .getElementById("records")
+        .textContent =
+        data.data_points;
+
+
+    // -----------------------------------------------
+    // Analysis
+    // -----------------------------------------------
+
+    document
+        .getElementById("analysis")
+        .textContent =
+        data.analysis;
+
+
+
+    // -----------------------------------------------
+    // AI RECOMMENDATION
+    // -----------------------------------------------
+    const recommendation = String(data.recommendation || "HOLD").toUpperCase();
+    const recommendationBadge = document.getElementById("recommendationBadge");
+    recommendationBadge.textContent = recommendation;
+    recommendationBadge.className = "recommendation-badge ";
+    if (recommendation === "BUY") recommendationBadge.classList.add("recommendation-buy");
+    else if (recommendation === "SELL") recommendationBadge.classList.add("recommendation-sell");
+    else recommendationBadge.classList.add("recommendation-hold");
+
+    const recommendationChange = Number(data.recommendation_change ?? data.change_percent ?? 0);
+    const recommendationChangeElement = document.getElementById("recommendationChange");
+    recommendationChangeElement.textContent = formatPercent(recommendationChange);
+    recommendationChangeElement.className = recommendationChange > 0 ? "text-2xl font-extrabold text-green-300 mt-2" : recommendationChange < 0 ? "text-2xl font-extrabold text-red-300 mt-2" : "text-2xl font-extrabold text-yellow-300 mt-2";
+
+    document.getElementById("newsSentiment").textContent = data.news_sentiment || "Neutral";
+    document.getElementById("newsCount").textContent = "News articles: " + Number(data.news_count || 0);
+    document.getElementById("sentimentScore").textContent = Number(data.news_sentiment_score || 0).toFixed(4);
+    document.getElementById("recommendationScore").textContent = Number(data.recommendation_score || 0);
+    document.getElementById("holdingQuantity").textContent = Number(data.holding_quantity || 0).toLocaleString("en-IN");
+    document.getElementById("averagePurchasePrice").textContent = formatPrice(data.average_purchase_price || 0);
+    document.getElementById("currentHoldingValue").textContent = formatPrice(data.current_holding_value || 0);
+
+    const profitLoss = Number(data.profit_loss || 0);
+    const profitLossElement = document.getElementById("profitLoss");
+    profitLossElement.textContent = formatPrice(profitLoss);
+    profitLossElement.className = profitLoss > 0 ? "text-2xl font-extrabold text-green-300 mt-2" : profitLoss < 0 ? "text-2xl font-extrabold text-red-300 mt-2" : "text-2xl font-extrabold text-yellow-300 mt-2";
+    document.getElementById("profitLossPercent").textContent = formatPercent(Number(data.profit_loss_percent || 0));
+    document.getElementById("recommendationReason").textContent = data.recommendation_reason || "No recommendation reason is available.";
+
+    // -----------------------------------------------
+    // MAE / RMSE
+    // -----------------------------------------------
+
+    document
+        .getElementById("mae")
+        .textContent =
+        Number(data.mae || 0)
+            .toFixed(4);
+
+
+    document
+        .getElementById("rmse")
+        .textContent =
+        Number(data.rmse || 0)
+            .toFixed(4);
+
+
+    // -----------------------------------------------
+    // Forecast table
+    // -----------------------------------------------
+
+    const body =
+        document.getElementById(
+            "forecastBody"
+        );
+
+    body.innerHTML = "";
+
+
+    data.forecast.forEach(
+        function(item) {
+
+            const row =
+                document.createElement(
+                    "tr"
+                );
+
+            row.className =
+                "border-b border-white/5";
+
+
+            row.innerHTML = `
+
+                <td class="p-3 text-white">
+                    Day ${item.day}
+                </td>
+
+                <td class="p-3 text-blue-100/70">
+                    ${item.date}
+                </td>
+
+                <td class="p-3 font-bold text-cyan-300">
+                    ${formatPrice(item.price)}
+                </td>
+
+                <td class="p-3 text-blue-100/70">
+                    ${formatPercent(item.change)}
+                </td>
+
+                <td class="p-3">
+
+                    <span class="
+                        inline-flex
+                        px-2.5
+                        py-1
+                        rounded-full
+                        text-xs
+                        font-semibold
+                        ${trendClass(item.trend)}
+                    ">
+
+                        ${item.trend}
+
+                    </span>
+
+                </td>
+
+            `;
+
+
+            body.appendChild(
+                row
+            );
+
+        }
+    );
+
+
+    // -----------------------------------------------
+    // Chart
+    // -----------------------------------------------
+
+    createChart(
+        data.chart
+    );
+
+}
+
+
+// ==========================================================
+// CREATE CHART
+// ==========================================================
+
+function createChart(chartData) {
+
+    const canvas =
+        document.getElementById(
+            "predictionChart"
+        );
+
+
+    if (predictionChart) {
+
+        predictionChart.destroy();
+
+    }
+
+
+    predictionChart =
+        new Chart(
+            canvas,
+            {
+
+                type: "line",
+
+
+                data: {
+
+                    labels:
+                        chartData.labels,
+
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Predicted Price",
+
+                            data:
+                                chartData.predicted,
+
+                            borderWidth:
+                                3,
+
+                            pointRadius:
+                                5,
+
+                            tension:
+                                0.3,
+
+                            borderDash:
+                                [6, 5]
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio:
+                        false,
+
+
+                    interaction: {
+
+                        intersect:
+                            false,
+
+                        mode:
+                            "index"
+
+                    },
+
+
+                    plugins: {
+
+                        legend: {
+
+                            labels: {
+
+                                color:
+                                    "#dbeafe"
+
+                            }
+
+                        },
+
+
+                        tooltip: {
+
+                            callbacks: {
+
+                                label:
+                                    function(context) {
+
+                                        return (
+                                            "Predicted: ₹" +
+                                            Number(
+                                                context.raw
+                                            ).toFixed(2)
+                                        );
+
+                                    }
+
+                            }
+
+                        }
+
+                    },
+
+
+                    scales: {
+
+                        x: {
+
+                            ticks: {
+
+                                color:
+                                    "rgba(219,234,254,.55)"
+
+                            },
+
+                            grid: {
+
+                                color:
+                                    "rgba(255,255,255,.05)"
+
+                            }
+
+                        },
+
+
+                        y: {
+
+                            ticks: {
+
+                                color:
+                                    "rgba(219,234,254,.55)",
+
+                                callback:
+                                    function(value) {
+
+                                        return "₹" +
+                                            Number(value)
+                                                .toFixed(0);
+
+                                    }
+
+                            },
+
+                            grid: {
+
+                                color:
+                                    "rgba(255,255,255,.05)"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+}
+
+
+// ==========================================================
+// FORM SUBMIT
+// ==========================================================
+
+document
+    .getElementById("predictionForm")
+    .addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+
+            const company =
+                document.getElementById(
+                    "company"
+                ).value;
+
+
+            const days =
+                parseInt(
+                    document.getElementById(
+                        "days"
+                    ).value
+                );
+
+
+            if (!company) {
+
+                showError(
+                    "Please select a company."
+                );
+
+                return;
+
+            }
+
+
+            // -------------------------------------------
+            // UI
+            // -------------------------------------------
+
+            document
+                .getElementById("errorBox")
+                .classList.add("hidden");
+
+            document
+                .getElementById("result")
+                .classList.add("hidden");
+
+            document
+                .getElementById("loading")
+                .classList.remove("hidden");
+
+
+            const button =
+                document.getElementById(
+                    "predictButton"
+                );
+
+
+            const buttonText =
+                document.getElementById(
+                    "buttonText"
+                );
+
+
+            button.disabled =
+                true;
+
+
+            buttonText.textContent =
+                "⏳ Generating Prediction...";
+
+
+            try {
+
+                // ---------------------------------------
+                // CSRF
+                // ---------------------------------------
+
+                const csrfInput =
+                    document.querySelector(
+                        "[name=csrfmiddlewaretoken]"
+                    );
+
+
+                const csrfToken =
+                    csrfInput
+                        ? csrfInput.value
+                        : "";
+
+
+                // ---------------------------------------
+                // Django request
+                // ---------------------------------------
+
+                const response =
+                    await fetch(
+                        "/prediction/",
+                        {
+
+                            method:
+                                "POST",
+
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json",
+
+                                "X-CSRFToken":
+                                    csrfToken,
+
+                                "X-Requested-With":
+                                    "XMLHttpRequest"
+
+                            },
+
+
+                            body:
+                                JSON.stringify({
+
+                                    company:
+                                        company,
+
+                                    days:
+                                        days
+
+                                })
+
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (
+                    !response.ok ||
+                    !data.success
+                ) {
+
+                    throw new Error(
+                        data.message ||
+                        "Prediction failed."
+                    );
+
+                }
+
+
+                showResult(
+                    data
+                );
+
+            }
+
+
+            catch(error) {
+
+                console.error(
+                    "Prediction Error:",
+                    error
+                );
+
+
+                showError(
+                    error.message ||
+                    "Unable to generate prediction."
+                );
+
+            }
+
+
+            finally {
+
+                button.disabled =
+                    false;
+
+
+                buttonText.textContent =
+                    "🚀 Predict Stock Price";
+
+
+                document
+                    .getElementById("loading")
+                    .classList.add("hidden");
+
+            }
+
+        }
+    );
+
+</script>
+
+
+</body>
+
+</html>

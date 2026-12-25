@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Market Prediction</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet"   href="../static/css/admin_css.css">
+<link rel="stylesheet"   href="../static/css/table_css.css">
+</head>
+
+
+
+<body class="admin-page-bg">
+
+
+    <!-- LEFT SIDEBAR -->
+
+    {% if request.session.utype == "admin" %}
+    {% include "admin_top.html" %}
+{% else %}
+    {% include "top_user.html" %}
+{% endif %}
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="admin-main-content
+                 ml-64
+                 min-h-screen
+                 p-6 md:p-10">
+
+
+        <!-- PAGE HEADER -->
+
+        <div class="mb-7">
+
+            <p class="text-cyan-300
+                      text-sm
+                      font-semibold
+                      uppercase
+                      tracking-widest">
+
+                Administration
+
+            </p>
+
+            <h1 class="text-3xl
+                       md:text-4xl
+                       font-extrabold
+                       text-white
+                       mt-1">
+
+                Dashboard
+
+            </h1>
+
+            <p class="text-blue-100/60
+                      mt-2">
+
+                Manage your AI stock prediction platform.
+
+            </p>
+
+        </div>
+
+
+        <!-- =================================================
+             BODY CARD
+        ================================================== -->
+
+        <div class="admin-content-card
+                    rounded-3xl
+                    p-6 md:p-8">
+
+<div class="max-w-7xl mx-auto px-6 py-8">
+
+
+    <!-- HEADER -->
+
+    <div class="mb-8">
+
+        <h1 class="text-3xl font-bold">
+
+            AI Market Prediction
+
+        </h1>
+
+        <p class="text-slate-400 mt-2">
+
+            AI-based comparison of today's and tomorrow's
+            predicted stock prices.
+
+        </p>
+
+    </div>
+
+
+    <!-- DATE CARDS -->
+
+    {% if market.results %}
+
+    <div class="grid grid-cols-1
+                md:grid-cols-2
+                gap-5 mb-8">
+
+
+        <div class="bg-slate-900
+                    border border-slate-800
+                    rounded-2xl p-6">
+
+            <p class="text-slate-400 text-sm">
+
+                TODAY
+
+            </p>
+
+            <p class="text-2xl font-bold mt-2 text-white">
+
+                {{ market.results.0.today_date }}
+
+            </p>
+
+            <p class="text-xs text-slate-500 mt-2">
+
+                Calendar date
+
+            </p>
+
+        </div>
+
+
+        <div class="bg-slate-900
+                    border border-blue-900
+                    rounded-2xl p-6">
+
+            <p class="text-blue-400 text-sm">
+
+                TOMORROW
+
+            </p>
+
+            <p class="text-2xl font-bold mt-2 text-white">
+
+                {{ market.results.0.tomorrow_date }}
+
+            </p>
+
+            <p class="text-xs text-slate-500 mt-2">
+
+                Calendar date
+
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- SUMMARY -->
+
+    <div class="grid grid-cols-1
+                md:grid-cols-2
+                lg:grid-cols-5
+                gap-4 mb-8">
+
+
+        <div class="bg-slate-900
+                    border border-slate-800
+                    rounded-2xl p-5">
+
+            <p class="text-slate-400 text-sm">
+                Market Trend
+            </p>
+
+            <p class="text-2xl font-bold mt-2 text-white">
+
+                {{ market.summary.market_trend }}
+
+            </p>
+
+        </div>
+
+
+        <div class="bg-slate-900
+                    border border-slate-800
+                    rounded-2xl p-5">
+
+            <p class="text-slate-400 text-sm text-white">
+                Today's Avg Change
+            </p>
+
+            <p class="text-2xl font-bold mt-2 text-white">
+
+                {{ market.summary.average_today }}%
+
+            </p>
+
+        </div>
+
+
+        <div class="bg-slate-900
+                    border border-slate-800
+                    rounded-2xl p-5">
+
+            <p class="text-slate-400 text-sm text-white">
+                Tomorrow's Avg Change
+            </p>
+
+            <p class="text-2xl font-bold mt-2 text-white">
+
+                {{ market.summary.average_tomorrow }}%
+
+            </p>
+
+        </div>
+
+
+        <div class="bg-slate-900
+                    border border-slate-800
+                    rounded-2xl p-5">
+
+            <p class="text-slate-400 text-sm text-white">
+                Bullish
+            </p>
+
+            <p class="text-2xl font-bold
+                      text-green-400 mt-2 text-white">
+
+                {{ market.summary.bullish }}
+
+            </p>
+
+        </div>
+
+
+        <div class="bg-slate-900
+                    border border-slate-800
+                    rounded-2xl p-5">
+
+            <p class="text-slate-400 text-sm text-white">
+                Bearish
+            </p>
+
+            <p class="text-2xl font-bold
+                      text-red-400 mt-2 text-white">
+
+                {{ market.summary.bearish }}
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRICE COMPARISON -->
+
+    <div class="bg-slate-900
+                border border-slate-800
+                rounded-2xl p-6 mb-8">
+
+        <h2 class="text-xl font-semibold text-white">
+
+            Today vs Tomorrow Prediction
+
+        </h2>
+
+        <p class="text-slate-400 text-sm mt-1 mb-5 text-white">
+
+            Comparison of LSTM predicted prices
+            for the current calendar date and the
+            following calendar date.
+
+        </p>
+
+        <div class="h-[500px]">
+
+            <canvas id="priceChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- CHANGE COMPARISON -->
+
+    <div class="bg-slate-900
+                border border-slate-800
+                rounded-2xl p-6 mb-8">
+
+        <h2 class="text-xl font-semibold text-white">
+
+            Predicted Change %
+
+        </h2>
+
+        <p class="text-slate-400 text-sm mt-1 mb-5 text-white">
+
+            Predicted percentage movement for today
+            and tomorrow.
+
+        </p>
+
+        <div class="h-[500px]">
+
+            <canvas id="changeChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- TABLE -->
+
+    <div class="bg-slate-900
+                border border-slate-800
+                rounded-2xl overflow-hidden">
+
+        <div class="p-6">
+
+            <h2 class="text-xl font-semibold text-white">
+
+                All Company Predictions
+
+            </h2>
+
+        </div>
+
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full">
+
+                <thead class="bg-slate-800 text-white">
+
+                    <tr >
+
+                        <th class="text-left px-6 py-4">
+                            Company
+                        </th>
+
+                        <th class="text-right px-6 py-4">
+                            Latest Market Price
+                        </th>
+
+                        <th class="text-right px-6 py-4">
+                            Today Prediction
+                        </th>
+
+                        <th class="text-right px-6 py-4">
+                            Tomorrow Prediction
+                        </th>
+
+                        <th class="text-right px-6 py-4">
+                            Today %
+                        </th>
+
+                        <th class="text-right px-6 py-4">
+                            Tomorrow %
+                        </th>
+
+                        <th class="text-center px-6 py-4">
+                            Trend
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for item in market.results %}
+
+                    <tr class="border-t
+                               border-slate-800
+                               hover:bg-slate-800/50 text-white">
+
+                        <td class="px-6 py-4 font-semibold">
+
+                            {{ item.company }}
+
+                        </td>
+
+
+                        <td class="px-6 py-4 text-right">
+
+                            ₹{{ item.latest_market_price }}
+
+                        </td>
+
+
+                        <td class="px-6 py-4 text-right">
+
+                            ₹{{ item.today_prediction }}
+
+                        </td>
+
+
+                        <td class="px-6 py-4 text-right
+                                   font-semibold">
+
+                            ₹{{ item.tomorrow_prediction }}
+
+                        </td>
+
+
+                        <td class="px-6 py-4 text-right">
+
+                            {{ item.today_change }}%
+
+                        </td>
+
+
+                        <td class="px-6 py-4 text-right
+                                   font-semibold
+                                   {% if item.tomorrow_change > 0 %}
+                                   text-green-400
+                                   {% elif item.tomorrow_change < 0 %}
+                                   text-red-400
+                                   {% endif %}">
+
+                            {% if item.tomorrow_change > 0 %}
+                            +
+                            {% endif %}
+
+                            {{ item.tomorrow_change }}%
+
+                        </td>
+
+
+                        <td class="px-6 py-4 text-center">
+
+                            {% if item.trend == "Bullish" %}
+
+                            <span class="px-3 py-1
+                                         rounded-full
+                                         bg-green-500/20
+                                         text-green-400">
+
+                                Bullish
+
+                            </span>
+
+                            {% elif item.trend == "Bearish" %}
+
+                            <span class="px-3 py-1
+                                         rounded-full
+                                         bg-red-500/20
+                                         text-red-400">
+
+                                Bearish
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="px-3 py-1
+                                         rounded-full
+                                         bg-yellow-500/20
+                                         text-yellow-400">
+
+                                Neutral
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+const chartData =
+    {{ chart_json|safe }};
+
+const companies =
+    chartData.companies || [];
+
+const todayPredictions =
+    chartData.today_predictions || [];
+
+const tomorrowPredictions =
+    chartData.tomorrow_predictions || [];
+
+const todayChanges =
+    chartData.today_changes || [];
+
+const tomorrowChanges =
+    chartData.tomorrow_changes || [];
+
+
+/* =====================================================
+   PRICE CHART
+   ===================================================== */
+
+new Chart(
+
+    document
+        .getElementById("priceChart")
+        .getContext("2d"),
+
+    {
+
+        type: "bar",
+
+        data: {
+
+            labels: companies,
+
+            datasets: [
+
+                {
+
+                    label: "Today Prediction",
+
+                    data: todayPredictions
+
+                },
+
+                {
+
+                    label: "Tomorrow Prediction",
+
+                    data: tomorrowPredictions
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            scales: {
+
+                y: {
+
+                    ticks: {
+
+                        callback: function(value) {
+
+                            return "₹" + value;
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+);
+
+
+/* =====================================================
+   CHANGE CHART
+   ===================================================== */
+
+new Chart(
+
+    document
+        .getElementById("changeChart")
+        .getContext("2d"),
+
+    {
+
+        type: "bar",
+
+        data: {
+
+            labels: companies,
+
+            datasets: [
+
+                {
+
+                    label: "Today Change %",
+
+                    data: todayChanges
+
+                },
+
+                {
+
+                    label: "Tomorrow Change %",
+
+                    data: tomorrowChanges
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            scales: {
+
+                y: {
+
+                    ticks: {
+
+                        callback: function(value) {
+
+                            return value + "%";
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+);
+
+</script>
+
+
+</body>
+
+</html>

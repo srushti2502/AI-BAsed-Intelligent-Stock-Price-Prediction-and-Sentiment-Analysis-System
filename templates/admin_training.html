@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LSTM Model Training</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet"   href="../static/css/admin_css.css">
+<link rel="stylesheet"   href="../static/css/table_css.css">
+</head>
+
+
+<body class="admin-page-bg">
+
+
+    <!-- LEFT SIDEBAR -->
+
+    {% include "admin_top.html" %}
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="admin-main-content
+                 ml-64
+                 min-h-screen
+                 p-6 md:p-10">
+
+
+        <!-- PAGE HEADER -->
+
+        <div class="mb-7">
+
+            <p class="text-cyan-300
+                      text-sm
+                      font-semibold
+                      uppercase
+                      tracking-widest">
+
+                Administration
+
+            </p>
+
+            <h1 class="text-3xl
+                       md:text-4xl
+                       font-extrabold
+                       text-white
+                       mt-1">
+
+                Admin Home
+
+            </h1>
+
+            <p class="text-blue-100/60
+                      mt-2">
+
+                Manage your AI stock prediction platform.
+
+            </p>
+
+        </div>
+
+
+        <!-- =================================================
+             BODY CARD
+        ================================================== -->
+
+        <div class="admin-content-card
+                    rounded-3xl
+                    p-6 md:p-8">
+
+
+<div class="max-w-6xl mx-auto px-6 py-10">
+
+    <div class="mb-8">
+
+        <h1 class="text-3xl font-bold">
+            LSTM Model Training
+        </h1>
+
+        <p class="text-slate-400 mt-2">
+            Train and save stock prediction models using historical datasets.
+        </p>
+
+    </div>
+
+
+    <!-- Company Selection -->
+
+    <div class="  border border-slate-800
+                rounded-2xl p-6 mb-8">
+
+        <h2 class="text-xl font-semibold mb-4">
+            Select Company
+        </h2>
+
+        <select id="company"
+                class="w-full   border
+                       border-slate-700 rounded-xl
+                       px-4 py-3">
+
+            <option value="">
+                Select company
+            </option>
+
+            {% for company in companies %}
+
+            <option value="{{ company.symbol }}">
+
+                {{ company.dataset }}
+
+                —
+                {{ company.file }}
+
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <button onclick="trainModel()"
+                id="trainButton"
+                class="mt-5 w-full bg-blue-600
+                       hover:bg-blue-700
+                       rounded-xl px-5 py-3
+                       font-semibold">
+
+            Train LSTM Model
+
+        </button>
+
+    </div>
+
+
+    <!-- Loading -->
+
+    <div id="loading"
+         class="hidden bg-slate-900
+                border border-slate-800
+                rounded-2xl p-6 mb-8">
+
+        <div class="flex items-center gap-3">
+
+            <div class="w-5 h-5 border-2
+                        border-blue-400
+                        border-t-transparent
+                        rounded-full animate-spin">
+            </div>
+
+            <span>
+                Training model... Please wait.
+            </span>
+
+        </div>
+
+        <p class="text-slate-400 text-sm mt-3">
+            LSTM training may take some time.
+        </p>
+
+    </div>
+
+
+    <!-- Result -->
+
+    <div id="result"
+         class="hidden bg-slate-900
+                border border-slate-800
+                rounded-2xl p-6">
+
+        <h2 class="text-xl font-semibold mb-5">
+            Training Result
+        </h2>
+
+        <div class="grid grid-cols-1
+                    md:grid-cols-2
+                    lg:grid-cols-4 gap-4">
+
+            <div class="bg-slate-800 rounded-xl p-4">
+
+                <p class="text-slate-400 text-sm">
+                    Company
+                </p>
+
+                <p id="resultCompany"
+                   class="font-semibold mt-1 text-white">
+                </p>
+
+            </div>
+
+
+            <div class="bg-slate-800 rounded-xl p-4">
+
+                <p class="text-slate-400 text-sm text-white">
+                    Dataset
+                </p>
+
+                <p id="resultDataset"
+                   class="font-semibold mt-1 text-white">
+                </p>
+
+            </div>
+
+
+            <div class="bg-slate-800 rounded-xl p-4">
+
+                <p class="text-slate-400 text-sm ">
+                    MAE
+                </p>
+
+                <p id="resultMAE"
+                   class="font-semibold mt-1 text-white">
+                </p>
+
+            </div>
+
+
+            <div class="bg-slate-800 rounded-xl p-4">
+
+                <p class="text-slate-400 text-sm ">
+                    RMSE
+                </p>
+
+                <p id="resultRMSE"
+                   class="font-semibold mt-1 text-white">
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="mt-5   
+                    rounded-xl p-4">
+
+            <p class="text-slate-400 text-sm">
+                Saved Model
+            </p>
+
+            <p id="resultModel"
+               class="text-green-400 mt-1">
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function trainModel() {
+
+    const company =
+        document.getElementById("company").value;
+
+    if (!company) {
+
+        alert("Please select a company.");
+
+        return;
+    }
+
+
+    const button =
+        document.getElementById("trainButton");
+
+    const loading =
+        document.getElementById("loading");
+
+    const result =
+        document.getElementById("result");
+
+
+    button.disabled = true;
+
+    button.innerText =
+        "Training...";
+
+    loading.classList.remove(
+        "hidden"
+    );
+
+    result.classList.add(
+        "hidden"
+    );
+
+
+    const formData =
+        new FormData();
+
+    formData.append(
+        "company",
+        company
+    );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "{% url 'train_company' %}",
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "X-CSRFToken":
+                            getCookie("csrftoken")
+
+                    },
+
+                    body: formData
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!data.success) {
+
+            throw new Error(
+                data.message ||
+                "Training failed."
+            );
+
+        }
+
+
+        document.getElementById(
+            "resultCompany"
+        ).innerText =
+            data.company;
+
+
+        document.getElementById(
+            "resultDataset"
+        ).innerText =
+            data.dataset;
+
+
+        document.getElementById(
+            "resultMAE"
+        ).innerText =
+            data.mae;
+
+
+        document.getElementById(
+            "resultRMSE"
+        ).innerText =
+            data.rmse;
+
+
+        document.getElementById(
+            "resultModel"
+        ).innerText =
+            data.model_path;
+
+
+        result.classList.remove(
+            "hidden"
+        );
+
+
+    }
+    catch(error) {
+
+        alert(
+            "Training failed: " +
+            error.message
+        );
+
+    }
+    finally {
+
+        button.disabled = false;
+
+        button.innerText =
+            "Train LSTM Model";
+
+        loading.classList.add(
+            "hidden"
+        );
+
+    }
+
+}
+
+
+function getCookie(name) {
+
+    let cookieValue = null;
+
+    if (document.cookie &&
+        document.cookie !== "") {
+
+        const cookies =
+            document.cookie.split(";");
+
+        for (
+            let cookie of cookies
+        ) {
+
+            cookie =
+                cookie.trim();
+
+            if (
+                cookie.substring(
+                    0,
+                    name.length + 1
+                ) ===
+                (name + "=")
+            ) {
+
+                cookieValue =
+                    decodeURIComponent(
+                        cookie.substring(
+                            name.length + 1
+                        )
+                    );
+
+                break;
+            }
+        }
+    }
+
+    return cookieValue;
+}
+
+</script>
+
+</body>
+
+</html>
