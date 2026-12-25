@@ -1,0 +1,407 @@
+/* ===============================
+       PAGE BACKGROUND
+    ================================ */
+
+    .admin-page-bg {
+        min-height: 100vh;
+
+        background:
+            radial-gradient(
+                circle at 10% 15%,
+                rgba(34, 211, 238, 0.20),
+                transparent 32%
+            ),
+            radial-gradient(
+                circle at 90% 85%,
+                rgba(139, 92, 246, 0.22),
+                transparent 35%
+            ),
+            linear-gradient(
+                135deg,
+                #1e3a5f 0%,
+                #234e70 45%,
+                #43358b 100%
+            );
+
+        background-attachment: fixed;
+    }
+
+
+    /* ===============================
+       SIDEBAR
+    ================================ */
+
+    .admin-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+
+        width: 260px;
+        height: 100vh;
+
+        z-index: 1000;
+
+        display: flex;
+        flex-direction: column;
+
+        background:
+            linear-gradient(
+                180deg,
+                rgba(30, 64, 95, 0.88),
+                rgba(49, 46, 129, 0.82)
+            );
+
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+
+        border-right: 1px solid rgba(255, 255, 255, 0.15);
+
+        box-shadow:
+            8px 0 35px rgba(15, 23, 42, 0.20),
+            inset -1px 0 rgba(255, 255, 255, 0.05);
+
+        overflow: hidden;
+    }
+
+
+    /* ===============================
+       LOGO
+    ================================ */
+
+    .admin-logo {
+        flex-shrink: 0;
+
+        padding: 24px 20px;
+
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .admin-logo-text {
+        font-size: 20px;
+        font-weight: 800;
+
+        color: #ffffff;
+
+        letter-spacing: -0.3px;
+
+        text-shadow:
+            0 2px 10px rgba(34, 211, 238, 0.25);
+    }
+
+    .admin-logo-subtitle {
+        margin-top: 5px;
+
+        font-size: 11px;
+
+        color: rgba(224, 242, 254, 0.70);
+
+        letter-spacing: 0.4px;
+    }
+
+
+    /* ===============================
+       SCROLLABLE MENU
+    ================================ */
+
+    .admin-menu {
+        flex: 1;
+
+        min-height: 0;
+
+        overflow-y: auto;
+        overflow-x: hidden;
+
+        padding: 18px 12px;
+    }
+
+
+    /* Scrollbar */
+
+    .admin-menu::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .admin-menu::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .admin-menu::-webkit-scrollbar-thumb {
+        background: rgba(165, 243, 252, 0.30);
+
+        border-radius: 20px;
+    }
+
+    .admin-menu::-webkit-scrollbar-thumb:hover {
+        background: rgba(103, 232, 249, 0.65);
+    }
+
+
+    /* Firefox */
+
+    .admin-menu {
+        scrollbar-width: thin;
+        scrollbar-color:
+            rgba(165, 243, 252, 0.35)
+            transparent;
+    }
+
+
+    /* ===============================
+       MENU ITEMS
+    ================================ */
+
+    .admin-menu-item {
+        display: flex;
+        align-items: center;
+
+        gap: 13px;
+
+        width: 100%;
+
+        padding: 12px 14px;
+
+        margin-bottom: 6px;
+
+        border-radius: 14px;
+
+        color: rgba(239, 246, 255, 0.78);
+
+        text-decoration: none;
+
+        font-size: 14px;
+        font-weight: 500;
+
+        border: 1px solid transparent;
+
+        transition:
+            all 0.25s ease;
+    }
+
+
+    /* Hover */
+
+    .admin-menu-item:hover {
+
+        color: #ffffff;
+
+        background:
+            rgba(255, 255, 255, 0.10);
+
+        border-color:
+            rgba(255, 255, 255, 0.10);
+
+        transform:
+            translateX(4px);
+
+        box-shadow:
+            0 5px 18px rgba(15, 23, 42, 0.10);
+    }
+
+
+    /* Active */
+
+    .admin-menu-item.active {
+
+        color: #ffffff;
+
+        background:
+            linear-gradient(
+                135deg,
+                rgba(6, 182, 212, 0.90),
+                rgba(79, 70, 229, 0.90)
+            );
+
+        border-color:
+            rgba(255, 255, 255, 0.18);
+
+        box-shadow:
+            0 8px 22px rgba(6, 182, 212, 0.20),
+            inset 0 1px rgba(255, 255, 255, 0.20);
+    }
+
+
+    /* Icons */
+
+    .admin-menu-icon {
+
+        width: 23px;
+        min-width: 23px;
+
+        text-align: center;
+
+        font-size: 17px;
+
+        filter:
+            drop-shadow(
+                0 2px 4px
+                rgba(0, 0, 0, 0.15)
+            );
+    }
+
+
+    /* ===============================
+       PROFILE
+    ================================ */
+
+    .admin-profile {
+
+        flex-shrink: 0;
+
+        padding: 15px;
+
+        border-top:
+            1px solid
+            rgba(255, 255, 255, 0.12);
+
+        background:
+            rgba(15, 23, 42, 0.20);
+
+        backdrop-filter: blur(15px);
+    }
+
+
+    .admin-avatar {
+
+        width: 40px;
+        height: 40px;
+
+        border-radius: 50%;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background:
+            linear-gradient(
+                135deg,
+                #06b6d4,
+                #6366f1
+            );
+
+        color: #ffffff;
+
+        font-weight: 800;
+
+        border:
+            2px solid
+            rgba(255, 255, 255, 0.25);
+
+        box-shadow:
+            0 5px 15px
+            rgba(6, 182, 212, 0.25);
+    }
+
+
+    /* ===============================
+       MAIN CONTENT
+    ================================ */
+
+    .admin-main-content {
+
+        margin-left: 260px;
+
+        min-height: 100vh;
+
+        padding: 30px;
+    }
+
+
+    /* ===============================
+       BODY CONTENT CARD
+    ================================ */
+
+    .admin-content-card {
+
+        background:
+            rgba(255, 255, 255, 0.11);
+
+        backdrop-filter:
+            blur(20px);
+
+        -webkit-backdrop-filter:
+            blur(20px);
+
+        border:
+            1px solid
+            rgba(255, 255, 255, 0.18);
+
+        border-radius: 24px;
+
+        box-shadow:
+            0 20px 50px
+            rgba(15, 23, 42, 0.18),
+
+            inset 0 1px
+            rgba(255, 255, 255, 0.10);
+    }
+
+
+    /* ===============================
+       MOBILE
+    ================================ */
+
+    @media (max-width: 900px) {
+
+        .admin-sidebar {
+
+            width: 75px;
+        }
+
+
+        .admin-logo-text,
+        .admin-logo-subtitle,
+        .admin-menu-item span,
+        .admin-profile-info {
+
+            display: none;
+        }
+
+
+        .admin-logo {
+
+            text-align: center;
+
+            padding:
+                20px 8px;
+        }
+
+
+        .admin-menu {
+
+            padding:
+                15px 8px;
+        }
+
+
+        .admin-menu-item {
+
+            justify-content: center;
+
+            padding:
+                13px 8px;
+        }
+
+
+        .admin-menu-icon {
+
+            font-size: 19px;
+        }
+
+
+        .admin-profile {
+
+            display: flex;
+
+            justify-content: center;
+        }
+
+
+        .admin-main-content {
+
+            margin-left: 75px;
+
+            padding: 20px;
+        }
+    }

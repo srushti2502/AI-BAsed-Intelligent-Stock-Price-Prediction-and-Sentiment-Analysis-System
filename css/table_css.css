@@ -1,0 +1,76 @@
+/* Table Container */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+}
+
+/* Table */
+.table-animated {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Arial, sans-serif;
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Header */
+.table-animated th {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 16px 18px;
+    text-align: left;
+    white-space: nowrap;
+    border: none;
+}
+
+/* Table Cells */
+.table-animated td {
+    padding: 15px 18px;
+    font-size: 14px;
+    color: #374151;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+/* Alternate Rows */
+.table-animated tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+/* Hover Effect */
+.table-animated tr {
+    transition: all 0.25s ease;
+}
+
+.table-animated tbody tr:hover {
+    background: #eef4ff;
+    transform: scale(1.005);
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.08);
+}
+
+/* Last Row */
+.table-animated tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+    .table-responsive {
+        border-radius: 10px;
+    }
+
+    .table-animated th,
+    .table-animated td {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+}
+ 

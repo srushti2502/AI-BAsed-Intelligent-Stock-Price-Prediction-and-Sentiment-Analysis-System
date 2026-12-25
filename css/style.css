@@ -1,0 +1,501 @@
+/* Light form controls */
+    #registerModal input:not([type="radio"]):not([type="hidden"]),
+    #registerModal select,
+    #registerModal textarea {
+
+        background: rgba(255, 255, 255, 0.95) !important;
+
+        color: #111827 !important;
+
+        border: 1px solid rgba(255, 255, 255, 0.35);
+
+    }
+
+
+    /* Placeholder */
+    #registerModal input::placeholder,
+    #registerModal textarea::placeholder {
+
+        color: #6b7280 !important;
+
+    }
+
+
+    /* Focus */
+    #registerModal input:not([type="radio"]):focus,
+    #registerModal select:focus,
+    #registerModal textarea:focus {
+
+        background: #ffffff !important;
+
+        color: #111827 !important;
+
+        border-color: #22d3ee !important;
+
+        box-shadow:
+            0 0 0 3px rgba(34, 211, 238, 0.15),
+            0 0 20px rgba(34, 211, 238, 0.08);
+
+        outline: none;
+
+    }
+
+
+    /* Dropdown options */
+    #registerModal select option {
+
+        background: #ffffff;
+
+        color: #111827;
+
+    }
+
+
+    /* Scrollbar */
+    #registerModal > div:last-child::-webkit-scrollbar {
+
+        width: 6px;
+
+    }
+
+    #registerModal > div:last-child::-webkit-scrollbar-track {
+
+        background: transparent;
+
+    }
+
+    #registerModal > div:last-child::-webkit-scrollbar-thumb {
+
+        background: rgba(34, 211, 238, 0.35);
+
+        border-radius: 10px;
+
+    }
+
+
+    /* Mobile */
+    @media (max-width: 640px) {
+
+        #registerModal {
+
+            padding: 10px;
+
+        }
+
+    }
+    * {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #070b18;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================
+       BACKGROUND
+    ===================================================== */
+
+    .gradient-bg {
+      background:
+        radial-gradient(circle at 10% 20%, rgba(99,102,241,.25), transparent 30%),
+        radial-gradient(circle at 90% 10%, rgba(236,72,153,.20), transparent 30%),
+        radial-gradient(circle at 50% 90%, rgba(6,182,212,.15), transparent 30%),
+        #070b18;
+    }
+
+    .gradient-text {
+      background: linear-gradient(
+        90deg,
+        #60a5fa,
+        #a78bfa,
+        #f472b6,
+        #22d3ee
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* =====================================================
+       GLASS CARDS
+    ===================================================== */
+
+    .glass {
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    }
+
+    .glass:hover {
+      border-color: rgba(255,255,255,.22);
+      transform: translateY(-7px);
+      box-shadow: 0 25px 70px rgba(0,0,0,.35);
+    }
+
+    .card {
+      transition: all .35s ease;
+    }
+
+    /* =====================================================
+       GLOW EFFECTS
+    ===================================================== */
+
+    .glow-blue {
+      box-shadow: 0 0 50px rgba(59,130,246,.20);
+    }
+
+    .glow-purple {
+      box-shadow: 0 0 50px rgba(139,92,246,.20);
+    }
+
+    .glow-pink {
+      box-shadow: 0 0 50px rgba(236,72,153,.20);
+    }
+
+    .glow-green {
+      box-shadow: 0 0 50px rgba(34,197,94,.20);
+    }
+
+    /* =====================================================
+       FLOATING ANIMATION
+    ===================================================== */
+
+    @keyframes floating {
+      0%,100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-14px);
+      }
+    }
+
+    .floating {
+      animation: floating 4s ease-in-out infinite;
+    }
+
+    /* =====================================================
+       PULSE
+    ===================================================== */
+
+    @keyframes pulseGlow {
+      0%,100% {
+        box-shadow: 0 0 0 rgba(59,130,246,0);
+      }
+
+      50% {
+        box-shadow: 0 0 35px rgba(59,130,246,.35);
+      }
+    }
+
+    .pulse-glow {
+      animation: pulseGlow 3s infinite;
+    }
+
+    /* =====================================================
+       BLOB
+    ===================================================== */
+
+    .blob {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(90px);
+      opacity: .35;
+      pointer-events: none;
+    }
+
+    /* =====================================================
+       WORKFLOW LINE
+    ===================================================== */
+
+    .workflow-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        to bottom,
+        #3b82f6,
+        #8b5cf6,
+        #ec4899,
+        #22c55e
+      );
+      opacity: .35;
+    }
+
+    /* =====================================================
+       STEP NUMBER
+    ===================================================== */
+
+    .step-number {
+      width: 55px;
+      height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================
+       BUTTON
+    ===================================================== */
+
+    .primary-btn {
+      background: linear-gradient(
+        90deg,
+        #2563eb,
+        #7c3aed
+      );
+
+      transition: all .3s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 15px 40px rgba(99,102,241,.35);
+    }
+
+    /* =====================================================
+       SCROLL REVEAL
+    ===================================================== */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: all .8s ease;
+    }
+
+    .reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================
+       CHART
+    ===================================================== */
+
+    .chart {
+      height: 180px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* =====================================================
+       NAVBAR
+    ===================================================== */
+
+    .navbar {
+      background: rgba(7,11,24,.75);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    /* =====================================================
+       MOBILE
+    ===================================================== */
+
+    @media(max-width: 768px) {
+
+      .workflow-line {
+        left: 25px;
+      }
+
+      .workflow-card {
+        margin-left: 50px;
+      }
+
+    }
+
+  
+
+/* =========================================================
+   HERO IMAGE SLIDER - replaces hero.gif
+========================================================= */
+.hero-image-slider {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgba(255,255,255,.04);
+}
+
+.hero-slides,
+.hero-slide {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-slides {
+  position: relative;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity .7s ease, transform 1.2s ease;
+  pointer-events: none;
+}
+
+.hero-slide.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-slider-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 50%;
+  background: rgba(0,0,0,.45);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: .25s ease;
+}
+
+.hero-slider-btn:hover {
+  background: rgba(0,0,0,.7);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.hero-slider-prev { left: 14px; }
+.hero-slider-next { right: 14px; }
+
+.hero-slider-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  gap: 7px;
+  padding: 7px 10px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(0,0,0,.42);
+  backdrop-filter: blur(8px);
+}
+
+.hero-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255,255,255,.5);
+  cursor: pointer;
+  transition: .3s ease;
+}
+
+.hero-dot.active {
+  width: 24px;
+  background: #fff;
+}
+
+@media (max-width: 768px) {
+  .hero-image-slider { min-height: 280px; }
+  .hero-slider-btn { width: 36px; height: 36px; font-size: 18px; }
+}
+ 
+/* Table Container */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+}
+
+/* Table */
+.table-animated {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Arial, sans-serif;
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Header */
+.table-animated th {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 16px 18px;
+    text-align: left;
+    white-space: nowrap;
+    border: none;
+}
+
+/* Table Cells */
+.table-animated td {
+    padding: 15px 18px;
+    font-size: 14px;
+    color: #374151;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+/* Alternate Rows */
+.table-animated tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+/* Hover Effect */
+.table-animated tr {
+    transition: all 0.25s ease;
+}
+
+.table-animated tbody tr:hover {
+    background: #eef4ff;
+    transform: scale(1.005);
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.08);
+}
+
+/* Last Row */
+.table-animated tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+    .table-responsive {
+        border-radius: 10px;
+    }
+
+    .table-animated th,
+    .table-animated td {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+}
+ 
